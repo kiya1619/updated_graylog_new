@@ -18,6 +18,11 @@ import plotly.io as pio
 import plotly.graph_objects as go
 from sqlalchemy import create_engine
 from urllib.parse import quote
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login, logout
+
+
+from django.contrib.auth.decorators import login_required, user_passes_test
 
 # PostgreSQL Configuration
 db_host = "localhost"
@@ -25,6 +30,10 @@ db_name = "graylog"
 db_user = "postgres"
 db_password = quote("admin@123")
 engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
+
+
+#testing threshold 
+
 
 
 matplotlib.use('Agg')
@@ -35,7 +44,7 @@ server_names = {
         'ITSMCC_PC08': 'Tsegaye PC',
         'ISMD-ISMCCD-MA.awash.local': 'Mohammednur pc',
         'INFDIR_NM_PC09' : 'Abdisa Window',
-        "Windows Server" : "HQ-ISM-T01",
+        "HQ-ISM-T01":'Windows Server',
     }
 
 database_error = {
@@ -159,7 +168,16 @@ logs_df = pd.read_sql(query, engine)
 logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
 logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
 
+def is_not_staff(user):
+    return  user.groups.filter(name='admins').exists()
+
+
+@login_required
 def logs(request):
+    user = request.user
+    
+
+
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)
     logs_df['number'] = range(1, len(logs_df) + 1)
@@ -211,6 +229,7 @@ def logs(request):
         'search_source' :search_source,
         'start_date': start_date.strftime("%Y-%m-%d") if start_date else "",
         'end_date': end_date.strftime("%Y-%m-%d") if end_date else "",
+        'user':user
         
     }
     return render(request, 'temp/logtable.html',  context)
@@ -539,6 +558,8 @@ def show(request):
     }
     
     return render(request, 'temp/show.html', context)
+@login_required
+@user_passes_test(is_not_staff, login_url='/permission-denied/')  # Redirect to a permission denied page if user is staff
 
 def errorcategory(request):
     query = "SELECT * FROM logs"
@@ -617,7 +638,7 @@ def errorcategory(request):
 
     # Return the response with data to the template
     return render(request, 'temp/errorcategory.html', context)
-
+@login_required
 def network(request):
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)
@@ -648,7 +669,7 @@ def network(request):
 
     
     return render(request, 'temp/network.html', context)
-
+@login_required
 def database(request):
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)
@@ -679,7 +700,7 @@ def database(request):
     }
 
     return render(request, 'temp/database.html', context)
-
+@login_required
 def general(request):
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)
@@ -717,6 +738,7 @@ def general(request):
                }
     return render(request, 'temp/general.html', context)
 
+@login_required
 def auth(request):
 
     query = "SELECT timestamp, source, message FROM logs"
@@ -741,6 +763,7 @@ def auth(request):
                
                }
     return render(request, 'temp/auth.html', context)
+@login_required
 
 def configuration(request):
 
@@ -772,7 +795,7 @@ def configuration(request):
                
                }
     return render(request, 'temp/configuration.html', context)
-    
+@login_required
 def Diskspaceerror(request):
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)    
@@ -800,63 +823,65 @@ def Diskspaceerror(request):
                }
     return render(request, 'temp/space_error.html', context)
 
+@login_required
 
-import ssl
 def send_email_view(request):
-    ssl._create_default_https_context = ssl._create_unverified_context
+  pass
+from django.contrib.auth import authenticate, login
+from django.contrib import messages
+from django.shortcuts import redirect, render
 
-    logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce')
-
-    error_logs_df = logs_df[logs_df['message'].str.contains('error', case=False, na=False)]
-
-# Group by day and hour (now only with error logs)
-    error_logs_df['day_hour'] = error_logs_df['timestamp'].dt.strftime('%Y-%m-%d %H:%M')
-
-    # Count errors by day and hour
-    error_trends_day_hourly = error_logs_df.groupby('day_hour').size()
-
-    # Plot the error counts by day and hour
-    error_trends_day_hourly.plot(kind='line', marker='o')
-    plt.title("Error Trends by Day and Hour")
-    plt.xlabel("Date and Hour")
-    plt.ylabel("Error Count")
-    plt.xticks(rotation=45)
-    plt.grid(True)
-    plt.show()
-        
-    
-
-    if request.method == 'POST':
-        subject = request.POST.get('subject')
-        message = request.POST.get('message')
-        recipient = request.POST.get('recipient')
-        recipient_list = [recipient] if recipient else []
-
-        if recipient_list:
-            try:
-                send_mail(subject, message, settings.EMAIL_HOST_USER, recipient_list)
-                return HttpResponse("Email sent to " + recipient)
-            except Exception as e:
-                return HttpResponse(f"Error sending email: {e}")
-        else:
-            return HttpResponse("No recipient provided.")
-
-
-    return render(request, 'temp/email.html', )
-
-
-def login(request):
+def loginn(request):
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
-     
-       
-        if username == 'admin' and password == 'admin':
-            return redirect('logs')
+        
+        # Authenticate the user
+        user = authenticate(username=username, password=password)
+        
+        if user is not None:
+            # Log the user in
+            login(request, user)  # Pass both request and user here
+            messages.success(request, "Welcome " + user.first_name)
+            return redirect('logs')  # Replace 'logs' with the name of your redirect target
         else:
-            return redirect('login')
-    return render(request, 'temp/login.html')
+            messages.error(request, "Invalid username or password.")
+            return redirect('loginn')  # Redirect back to login if authentication fails
+    return render(request, 'temp/loginn.html')
 
+from django.contrib import messages
+
+def register(request):
+    if request.method == 'POST':
+        first_name = request.POST.get('firstname')
+        last_name = request.POST.get('lastname')
+        username = request.POST.get('username')
+        email = request.POST.get('email')
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirmpassword')
+
+        #print(first_name, last_name, username, email, password)
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect('login')
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+            return redirect('login')
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "Email already exists.")
+            return redirect('login')
+        user = User.objects.create_user(username=username, password=password, email=email, first_name = first_name, last_name = last_name)
+        
+        user.save()
+        user = authenticate(username=username, password=password)
+        if user is not None:
+            login(request, user)
+
+            
+
+    return render(request, 'temp/register.html')
+@login_required
+@user_passes_test(is_not_staff, login_url='/permission-denied/')  # Redirect to a permission denied page if user is staff
 
 def source_cat(request):
     query = "SELECT timestamp, source, message FROM logs"
@@ -984,3 +1009,17 @@ def export_all_logs_csv(request):
         writer.writerow(log)
     
     return response
+def logout_view(request):
+    # Log the user out
+    next_url = request.GET.get('next', '/accounts/login/')  # Default to login page if 'next' is not set
+    
+    # Log out the user
+    logout(request)
+    
+    # Redirect to the login page with the 'next' parameter
+    return redirect(f'{next_url}')
+
+
+
+def permission_denied(request):
+    return render(request, 'temp/permission_denied.html')

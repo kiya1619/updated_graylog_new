@@ -100,8 +100,12 @@ ssl._create_default_https_context = ssl._create_unverified_context
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'graylog',
+        'USER': 'postgres',
+        'PASSWORD': 'admin@123',
+        'HOST': 'localhost',  # Or the server IP
+        'PORT': '5432',       # Default PostgreSQL port
     }
 }
 

@@ -4,7 +4,7 @@ from .views import *
 
 urlpatterns = [
     path('logs/', logs, name='logs'),
-    path('', login ,name='login'),
+    path('', loginn ,name='loginn'),
     path('show/', show ,name='show'),
    path('errorcategory/', errorcategory ,name='errorcategory'),
    path('network/', network ,name='network'),
@@ -13,13 +13,20 @@ urlpatterns = [
    path('auth/', auth ,name='auth'),
    path('configuration/', configuration ,name='configuration'),
    path('send_email_view/', send_email_view ,name='send_email_view'),
-   path('login/', login ,name='login'),
+   path('loginn/', loginn ,name='loginn'),
+   path('register/', register ,name='register'),
    path('source_cat/', source_cat ,name='source_cat'),
    path('Diskspaceerror/', Diskspaceerror ,name='Diskspaceerror'),
    path('test/', test ,name='test'),
    path('criticall/', criticall ,name='criticall'),
    path('export_logs/csv/<str:error_type>/', export_error_logs_csv, name='export_error_logs_csv'),
    path('export_all_logs_csv/csv/all/', export_all_logs_csv, name='export_all_logs_csv'),
+   path('logout/', views.logout_view, name='logout'),  # Define the logout URL
+    path('accounts/login/', views.loginn, name='login'),  # Custom login view
+        path('permission-denied/', views.permission_denied, name='permission_denied'),
+
+
+
 
    
    

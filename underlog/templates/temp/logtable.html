@@ -1,305 +1,494 @@
 <!DOCTYPE html>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <html>
-    <head>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                background-color: #f4f4f4;
-                margin: 0;
-                padding: 0;
-            }
-            .container {
-                padding: 20px;
-            }
-            /* Header styles */
-            header {
-                background-color: #333;
-                color: white;
-                padding: 20px;
-                text-align: center;
-            }
-            header h1 {
-                margin: 0;
-                font-size: 2.5em;
-            }
-            /* Navigation bar styles */
-            nav {
-                background-color:white;
-                display: flex;
-                justify-content: center;
-                padding: 10px;
-            }
-            nav a {
-                color: white;
-                text-decoration: none;
-                padding: 10px 20px;
-                font-size: 18px;
-                margin: 0 10px;
-                border-radius: 5px;
-                transition: background-color 0.3s;
-            }
-            nav a:hover {
-                background-color: #555;
-            }
-            table {
-                width: 90%;
-                margin: 50px auto;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                display: block;
-                overflow-x: auto;
-            }
-            th, td {
-                padding: 15px;
-                text-align: left;
-                border-bottom: 2px solid #ddd;
-            }
-            th {
-                background-color: #4CAF50;
-                color: white;
-                font-size: 18px;
-            }
-            tr:nth-child(even) {
-                background-color: #f9f9f9;
-            }
-            tr:hover {
-                background-color: #f1f1f1;
-            }
-            .pagination {
-                display: inline-block;
-                margin-top: 20px;
-            }
-            .pagination a {
-                padding: 5px 10px;
-                margin: 0 5px;
-                border: 1px solid #ddd;
-                text-decoration: none;
-            }
-            .pagination a.active {
-                background-color: #4CAF50;
-                color: white;
-            }
-            .styled-link {
-                display: inline-flex;
-                background-color: #0056b3;
-                align-items: center;
-                text-decoration: none;
-                font-size: 16px;
-                color: white;
-                padding: 10px;
-                border: 1px solid #007BFF;
-                border-radius: 5px;
-                transition: all 0.3s ease;
-            }
-            .styled-link:hover {
-                background-color: #0056b3;
-                transform: scale(1.05);
-            }
-            .styled-link:focus {
-                outline: 2px solid #0056b3;
-                outline-offset: 4px;
-            }
-            /* Search form styling */
-            .search-form {
-                margin: 20px 0;
-                text-align: center;
-            }
-            .search-form select {
-                padding: 10px;
-                font-size: 16px;
-                margin-right: 10px;
-                border-radius: 5px;
-                border: 1px solid #ccc;
-            }
-            .search-form button {
-                padding: 10px 20px;
-                background-color: #4CAF50;
-                color: white;
-                border: none;
-                border-radius: 5px;
-                cursor: pointer;
-                transition: background-color 0.3s;
-            }
-            .search-form button:hover {
-                background-color: #45a049;
-            }
+
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        /* Header styles */
+        header {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+
+        /* Navigation bar styles */
+        /* Container for the navigation links */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: #333;
+        }
+
+        /* Styling for logo and links */
+        .logo-link img {
+            height: 50px;
+        }
+
+        .styled-link {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        .styled-link:hover {
+            text-decoration: underline;
+        }
+
+        /* User info and dropdown styling */
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            margin-left: 15px;
+        }
+
+        .dropbtn:hover {
+            background-color: #444;
+        }
+
+        /* Dropdown content styling */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: #333;
+            min-width: 160px;
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            color: white;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #555;
+        }
+
+        /* Show the dropdown menu when hovering */
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        table {
+            width: 90%;
+            margin: 50px auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: block;
+            overflow-x: auto;
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #ddd;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 18px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .pagination {
+            display: inline-block;
+            margin-top: 20px;
+        }
+
+        .pagination a {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            text-decoration: none;
+        }
+
+        .pagination a.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .styled-link {
+            display: inline-flex;
+            background-color: #0056b3;
+            align-items: center;
+            text-decoration: none;
+            font-size: 16px;
+            color: white;
+            padding: 10px;
+            border: 1px solid #007BFF;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .styled-link:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        .styled-link:focus {
+            outline: 2px solid #0056b3;
+            outline-offset: 4px;
+        }
+
+        /* Search form styling */
+        .search-form {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .search-form select {
+            padding: 10px;
+            font-size: 16px;
+            margin-right: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .search-form button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-form button:hover {
+            background-color: #45a049;
+        }
 
 
-            .footer {
-    background-color: #575349;
-    color: #fff;
-    padding: 40px 0;
-    text-align: center;
-    font-size: 200px ;
-}
+        .footer {
+            background-color: #575349;
+            color: #fff;
+            padding: 40px 0;
+            text-align: center;
+            font-size: 200px;
+        }
 
-.footer-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
+        .footer-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
 
 
 
-.footer-bottom {
-    margin-top: 20px;
-    font-size: 20px;
-}
-.export-btn {
-        display: inline-block;
-        background-color: transparent;
-        /* Transparent background */
-        color: black;
-        /* Green text color */
-        padding: 12px 20px;
-        /* Padding to make it look good */
-        text-align: center;
-        /* Center the text */
-        text-decoration: none;
-        /* Remove underline */
+        .footer-bottom {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+
+        .export-btn {
+            display: inline-block;
+            background-color: transparent;
+            /* Transparent background */
+            color: black;
+            /* Green text color */
+            padding: 12px 20px;
+            /* Padding to make it look good */
+            text-align: center;
+            /* Center the text */
+            text-decoration: none;
+            /* Remove underline */
+            font-size: 16px;
+            /* Larger font */
+            border: 2px solid #4CAF50;
+            /* Green border */
+            border-radius: 8px;
+            /* Rounded corners */
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            /* Smooth transition for hover effect */
+            margin: 10px 0;
+            /* Margin for spacing */
+        }
+
+        .export-btn:hover {
+            background-color: transparent;
+            /* Green background on hover */
+            color: green;
+            /* White text on hover */
+            transform: scale(1.05);
+            /* Slightly enlarge on hover */
+        }
+
+        /* Active effect when button is clicked */
+        .export-btn:active {
+            background-color: #388e3c;
+            /* Even darker green when active */
+            transform: scale(0.98);
+            /* Slightly shrink when clicked */
+        }
+
+        /* Focus effect for accessibility */
+        .export-btn:focus {
+            outline: none;
+            /* Remove the outline */
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            /* Add a shadow effect on focus */
+        }
+
+        .logo-link img {
+            height: 0px;
+            /* Adjust the size of the logo */
+            margin-right: 20px;
+            /* Adjust space between the logo and links */
+        }
+
+        /* Add these styles to your CSS file */
+
+        .message {
+        background-color: #f8d7da; /* Example background for errors */
+        color: #721c24;
+        padding: 10px;
+        width: 300px;
+        margin: 5px 0;
+        border-radius: 5px;
         font-size: 16px;
-        /* Larger font */
-        border: 2px solid #4CAF50;
-        /* Green border */
-        border-radius: 8px;
-        /* Rounded corners */
-        transition: background-color 0.3s ease, transform 0.3s ease;
-        /* Smooth transition for hover effect */
-        margin: 10px 0;
-        /* Margin for spacing */
-    }
+        opacity: 1;
+        font-weight: bold;
+        transition: opacity 1s ease-out; /* Smooth fade-out transition */
+        position: absolute; /* Enable positioning */
+         /* Center vertically */
+        left: 40%;
+        text-align: center; /* Center horizontally */
+ /* Optional: Limit the width for smaller screens */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Optional: Add a subtle shadow */
+        }
 
-    .export-btn:hover {
-        background-color: transparent;
-        /* Green background on hover */
-        color: green;
-        /* White text on hover */
-        transform: scale(1.05);
-        /* Slightly enlarge on hover */
-    }
 
-    /* Active effect when button is clicked */
-    .export-btn:active {
-        background-color: #388e3c;
-        /* Even darker green when active */
-        transform: scale(0.98);
-        /* Slightly shrink when clicked */
-    }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
 
-    /* Focus effect for accessibility */
-    .export-btn:focus {
-        outline: none;
-        /* Remove the outline */
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-        /* Add a shadow effect on focus */
-    }
-    .logo-link img {
-    height: 0px; /* Adjust the size of the logo */
-    margin-right: 20px; /* Adjust space between the logo and links */
-}
+        .message.info {
+            background-color: #cce5ff;
+            color: #004085;
+        }
 
-     </style>
-        <title>Log Viewer</title>
-    </head>
-    {% load static %}
-    <body>
-        <!-- Header Section -->
-       
+        .message.warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
 
-        <!-- Navigation Bar -->
-        <nav>
-            <a href="/" class="logo-link">
-                <img src="{% static 'images/awww.jpg' %}" alt="Logo" class="logo">
-            </a>
-            <a href="/show" class="styled-link">Graphica</a>
-            <a href="/errorcategory" class="styled-link">Error Category</a>
-            <a href="/source_cat" class="styled-link">Source Category</a>
-        </nav>
+        /* Close button styling */
+        .close-btn {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 20px;
+            color: #000;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
 
-        <!-- Main Content -->
-        <div class="container">
-            <p>Total log = {{ cnt }}</p>
+        .close-btn:hover {
+            color: #ff0000;
+            /* Color when the user hovers over the button */
+        }
+    </style>
+    <title>Log Viewer</title>
+</head>
+{% load static %}
 
-            <div class="search-form">
+<body>
+    <!-- Header Section -->
+
+
+    <!-- Navigation Bar -->
+    <nav>
+        <a href="/" class="logo-link">
+            <img src="{% static 'images/awww.jpg' %}" alt="Logo" class="logo">
+        </a>
+        <a href="/show" class="styled-link">Graphica</a>
+        <a href="/errorcategory" class="styled-link">Error Category</a>
+        <a href="/source_cat" class="styled-link">Source Category</a>
+
+        <div class="user-info">
+            <p style="font-size: small; color: green; font-weight: bold;">
+
+            </p>
+            <div class="dropdown">
+                <button class="dropbtn">Signed in as <b>{{user.username}}</b> <i class="fa fa-gear"></i>
+                </button>
+                <div class="dropdown-content">
+                    <a href="{% url 'logout' %} " style="color: red;">Log out {{ user.username }} </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <!-- Main Content -->
+    <div class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+
+        <p>Total log = {{ cnt }}</p>
+
+        <div class="search-form">
             <form method="get" action="">
                 <!-- Source Filter -->
                 <label for="source">Select Source:</label>
 
                 <select name="source" id="source">
                     <option value="">-- All Sources --</option>
-                    <option value="hq-osm-t03" {% if search_source == 'hq-osm-t03' %}selected{% endif %}>Icinga Server</option>
-                    <option value="HQ-ISM-T01" {% if search_source == 'HQ-ISM-T01' %}selected{% endif %}>Windows Server</option>
-                    <option value="hq-glg-t01" {% if search_source == 'hq-glg-t01' %}selected{% endif %}>Graylog Server</option>
-                    <option value="infdir_nm_pc09" {% if search_source == 'infdir_nm_pc09' %}selected{% endif %}>Abdisa Windows</option>
-                    <option value="ITSMCC_PC08" {% if search_source == 'itsmcc-pc06' %}selected{% endif %}>Tsegaye Windows</option>
-                    <option value="ISMD-ISMCCD-MA.awash.local+" {% if search_source == 'ISMD-ISMCCD-MA.awash.local	' %}selected{% endif %}>Mohammednur pc</option>
-                    
+                    <option value="hq-osm-t03" {% if search_source == 'hq-osm-t03' %}selected{% endif %}>Icinga Server
+                    </option>
+                    <option value="HQ-ISM-T01" {% if search_source == 'HQ-ISM-T01' %}selected{% endif %}>Windows Server
+                    </option>
+                    <option value="hq-glg-t01" {% if search_source == 'hq-glg-t01' %}selected{% endif %}>Graylog Server
+                    </option>
+                    <option value="infdir_nm_pc09" {% if search_source == 'infdir_nm_pc09' %}selected{% endif %}>Abdisa
+                        Windows</option>
+                    <option value="ITSMCC_PC08" {% if search_source == 'itsmcc-pc06' %}selected{% endif %}>Tsegaye Windows
+                    </option>
+                    <option value="ISMD-ISMCCD-MA.awash.local+" {% if search_source == 'ISMD-ISMCCD-MA.awash.local'%}selected{% endif %}>Mohammednur pc</option>
+
                 </select>
-            
+
                 <!-- Date Range Filters -->
                 <label for="start_date">Start Date:</label>
                 <input type="date" name="start_date" id="start_date" value="{{ start_date }}">
-            
+
                 <label for="end_date">End Date:</label>
                 <input type="date" name="end_date" id="end_date" value="{{ end_date }}">
-            
+
                 <button type="submit">Search</button>
             </form>
-</div>
-<a href="{% url 'export_all_logs_csv' %}" class="export-btn"><i class="fa fa-download"></i> Export All Logs</a>
+        </div>
+        <a href="{% url 'export_all_logs_csv' %}" class="export-btn"><i class="fa fa-download"></i> Export All Logs</a>
 
-            <!-- Log Table -->
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Timestamp</th>
-                        <th>Source</th>
-                        <th>Server Name</th>
-                        <th>Message</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for log in page_obj %}
-                    <tr>
-                        <td>{{ log.number }}</td>
-                        <td>{{ log.timestamp }}</td>
-                        <td>{{ log.source }}</td>
-                        <td>{{ log.server_name }}</td>
-                        <td>{{ log.message }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <!-- Log Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Timestamp</th>
+                    <th>Source</th>
+                    <th>Server Name</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in page_obj %}
+                <tr>
+                    <td>{{ log.number }}</td>
+                    <td>{{ log.timestamp }}</td>
+                    <td>{{ log.source }}</td>
+                    <td>{{ log.server_name }}</td>
+                    <td>{{ log.message }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-            <!-- Pagination controls -->
-            <div class="pagination">
+        <!-- Pagination controls -->
+        <div class="pagination">
             {% if page_obj.has_previous %}
-        <a href="?page=1{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">&laquo; First</a>
-        <a href="?page={{ page_obj.previous_page_number }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Previous</a>
+            <a
+                href="?page=1{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">&laquo;
+                First</a>
+            <a
+                href="?page={{ page_obj.previous_page_number }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Previous</a>
             {% endif %}
 
-                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
 
-                {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Next</a>
-        <a href="?page={{ page_obj.paginator.num_pages }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Last &raquo;</a>
-    {% endif %}
-            </div>
-
-
+            {% if page_obj.has_next %}
+            <a
+                href="?page={{ page_obj.next_page_number }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Next</a>
+            <a
+                href="?page={{ page_obj.paginator.num_pages }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Last
+                &raquo;</a>
+            {% endif %}
         </div>
 
-    
-        <footer class="footer">
-           
-            <div class="footer-bottom">
-                <p>&copy; IT Service Monitoring Division (MOC)</p>
-            </div>
-        </footer>
-    
-    </body>
+
+    </div>
+
+
+    <footer class="footer">
+
+        <div class="footer-bottom">
+            <p>&copy; IT Service Monitoring Division (MOC)</p>
+        </div>
+    </footer>
+
+</body>
+
 </html>
+<script>
+   document.addEventListener("DOMContentLoaded", () => {
+    const messages = document.querySelectorAll(".message"); // Select all messages
+
+    messages.forEach((messageElement) => {
+        setTimeout(() => {
+            messageElement.style.opacity = "0"; // Fade out the message
+            setTimeout(() => {
+                messageElement.remove(); // Remove the message after the fade-out
+            }, 1000); // Additional 1 second for the fade-out duration
+        }, 2000); // Wait 2 seconds before starting the fade-out
+    });
+});
+
+</script>
