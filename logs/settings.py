@@ -53,7 +53,20 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+        'underlog.middleware.AutoLogoutMiddleware',
+
 ]
+# settings.py
+
+# Set session expiry to 30 minutes (1800 seconds)
+SESSION_COOKIE_AGE = 240  # Time in seconds
+
+# Whether to expire the session when the browser is closed
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
+# Optionally make the session secure (for HTTPS connections)
+SESSION_COOKIE_SECURE = True
+
 
 ROOT_URLCONF = 'logs.urls'
 

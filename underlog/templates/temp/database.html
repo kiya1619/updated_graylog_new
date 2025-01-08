@@ -1,3 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% load static %}
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html>
 
@@ -50,12 +62,7 @@
         text-align: center;
     }
 
-    nav,
-    h1 {
-        color: rgb(250, 246, 246);
-        font-weight: bolder;
-        font-size: 40px;
-    }
+
 
     .export-btn {
         display: inline-block;
@@ -106,14 +113,12 @@
         /* Add a shadow effect on focus */
     }
 </style>
-<nav>
-    <h1>Database Errors</h1>
-</nav>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 
 <body>
 
-    <a href="{% url 'export_error_logs_csv' error_type='DatabaseError' %}" class="export-btn"><i class="fa fa-download"></i> Export</a>
+    <a href="{% url 'export_error_logs_csv' error_type='DatabaseError' %}" class="export-btn" style="margin-top: 80px;"><i class="fa fa-download"></i> Export</a>
+    <h3 >Database Errors</h3>
 
     <table>
         <tr>
@@ -132,3 +137,4 @@
 </body>
 
 </html>
+{% endblock %}

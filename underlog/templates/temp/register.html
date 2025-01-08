@@ -87,6 +87,34 @@ form button:hover {
     margin-top: -10px;
 }
 
+
+.message {
+        background-color: #f8d7da; /* Example background for errors */
+        color: #721c24;
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 5px;
+        font-size: 16px;
+        opacity: 1;
+        transition: opacity 1s ease-out; /* Smooth fade-out transition */
+        position: relative; /* Positioning for the close button */
+    }
+
+    .message.success {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .message.info {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+
+    .message.warning {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
 </style>
 <!DOCTYPE html>
 <html lang="en">
@@ -100,8 +128,15 @@ form button:hover {
 <body>
     <div class="container">
         <h1>Register</h1>
-        {% if error %}
-            <p class="error">{{ error }}</p>
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
+                {{ message }} <i class="fa fa-check-circle" style="font-size: 14px; color: green;"></i>
+
+            </div>
+            {% endfor %}
+        </div>
         {% endif %}
         <form method="POST">
             {% csrf_token %}
@@ -129,3 +164,17 @@ form button:hover {
     </div>
 </body>
 </html>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+ const messages = document.querySelectorAll(".message"); // Select all messages
+
+ messages.forEach((messageElement) => {
+     setTimeout(() => {
+         messageElement.style.opacity = "0"; // Fade out the message
+         setTimeout(() => {
+             messageElement.remove(); // Remove the message after the fade-out
+         }, 700); // Additional 1 second for the fade-out duration
+     }, 1500); // Wait 2 seconds before starting the fade-out
+ });
+});
+</script>

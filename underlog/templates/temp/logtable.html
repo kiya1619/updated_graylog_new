@@ -1,3 +1,9 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home Page{% endblock %}
+{% block content %}
+
 <!DOCTYPE html>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <html>
@@ -7,12 +13,12 @@
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f4f4;
-            margin: 0;
             padding: 0;
         }
 
-        .container {
+        .container1 {
             padding: 20px;
+            margin-top: 14px;
         }
 
         /* Header styles */
@@ -60,50 +66,6 @@
             align-items: center;
         }
 
-        .dropdown {
-            position: relative;
-            display: inline-block;
-        }
-
-        .dropbtn {
-            background-color: #333;
-            color: white;
-            padding: 10px;
-            font-size: 16px;
-            border: none;
-            cursor: pointer;
-            margin-left: 15px;
-        }
-
-        .dropbtn:hover {
-            background-color: #444;
-        }
-
-        /* Dropdown content styling */
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            right: 0;
-            background-color: #333;
-            min-width: 160px;
-            z-index: 1;
-        }
-
-        .dropdown-content a {
-            color: white;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-        }
-
-        .dropdown-content a:hover {
-            background-color: #555;
-        }
-
-        /* Show the dropdown menu when hovering */
-        .dropdown:hover .dropdown-content {
-            display: block;
-        }
 
         table {
             width: 90%;
@@ -288,9 +250,9 @@
         .message {
         background-color: #f8d7da; /* Example background for errors */
         color: #721c24;
-        padding: 10px;
-        width: 300px;
-        margin: 5px 0;
+        padding: 2px;
+        width: 500px;
+        margin: 0px 0;
         border-radius: 5px;
         font-size: 16px;
         opacity: 1;
@@ -342,41 +304,16 @@
 {% load static %}
 
 <body>
-    <!-- Header Section -->
-
-
-    <!-- Navigation Bar -->
-    <nav>
-        <a href="/" class="logo-link">
-            <img src="{% static 'images/awww.jpg' %}" alt="Logo" class="logo">
-        </a>
-        <a href="/show" class="styled-link">Graphica</a>
-        <a href="/errorcategory" class="styled-link">Error Category</a>
-        <a href="/source_cat" class="styled-link">Source Category</a>
-
-        <div class="user-info">
-            <p style="font-size: small; color: green; font-weight: bold;">
-
-            </p>
-            <div class="dropdown">
-                <button class="dropbtn">Signed in as <b>{{user.username}}</b> <i class="fa fa-gear"></i>
-                </button>
-                <div class="dropdown-content">
-                    <a href="{% url 'logout' %} " style="color: red;">Log out {{ user.username }} </a>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-
+    
 
     <!-- Main Content -->
-    <div class="container">
+    <div class="container1">
         {% if messages %}
         <div class="messages">
             {% for message in messages %}
             <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
-                {{ message }}
+                {{ message }} <i class="fa fa-grin" style="font-size: 17px; color: green;"></i> 
+
             </div>
             {% endfor %}
         </div>
@@ -492,3 +429,4 @@
 });
 
 </script>
+{% endblock %}

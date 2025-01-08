@@ -1,3 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -45,18 +51,7 @@
             background-color: #f1f1f1;
         }
 
-        nav {
-            background-color: #042208;
-            padding: 20px;
-            text-align: center;
-        }
 
-        nav,
-        h1 {
-            color: rgb(250, 246, 246);
-            font-weight: bolder;
-            font-size: 40px;
-        }
 
         .export-btn {
             display: inline-block;
@@ -111,14 +106,15 @@
     </style>
 </head>
 <nav>
-    <h1>DiskSpace related Errors</h1>
 
 </nav>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <body>
-    <a href="{% url 'export_error_logs_csv' error_type='Diskspaceerror' %}" class="export-btn"><i class="fa fa-download"></i> Export</a>
+    
 
     <div class="container">
+        <a href="{% url 'export_error_logs_csv' error_type='Diskspaceerror' %}" class="export-btn" style="margin-top: 80px;"><i class="fa fa-download"></i> Export</a>
+        <h3>DiskSpace related Errors</h3>
 
 
         <!-- Display the disk space  Error Logs in a Table -->
@@ -148,3 +144,4 @@
 </body>
 
 </html>
+{% endblock %}

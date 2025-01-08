@@ -1,3 +1,8 @@
+{% extends 'base.html' %}
+
+{% block title %}Home Page{% endblock %}
+{% block content %}
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -24,10 +29,7 @@
         }
 
         h1,
-        h3 {
-            text-align: center;
-            color: #333;
-        }
+       
 
         .text-center {
             text-align: center;
@@ -48,25 +50,7 @@
         }
 
         /* Navigation Links */
-        nav {
-            background-color: #4a5766;
-            padding: 20px;
-            text-align: center;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            padding: 10px 20px;
-            font-size: 18px;
-            margin: 0 10px;
-            border-radius: 5px;
-            transition: background-color 0.3s;
-        }
-
-        nav a:hover {
-            background-color: #555;
-        }
+  
 
         /* Tables */
         table {
@@ -102,7 +86,7 @@
 
         .styled-link {
             display: inline-flex;
-            background-color: #0056b3;
+            background-color: #63789e;
             align-items: center;
             text-decoration: none;
             font-size: 16px;
@@ -135,13 +119,7 @@
             }
         }
 
-        .nav-logo {
-            width: 20px;
-            /* Adjust the width as needed */
-            height: 0px;
-            margin-right: 20px;
-            /* Adds space between the logo and the links */
-        }
+      
     </style>
 </head>
 {% load static %}
@@ -151,25 +129,13 @@
     <!-- Header Section -->
 
 
-    <!-- Navigation Bar -->
-    <nav>
-
-
-
-
-        <a href="/show" class="styled-link">Graphica</a>
-        <a href="/logs" class="styled-link">ALL Logs</a>
-        <a href="/errorcategory" class="styled-link">Error Category</a>
-
-        <a href="/source_cat" class="styled-link"> Source Category</a>
-
-    </nav>
-
-    <h1>Error Categories</h1>
+   
     
 
     <!-- Main Content -->
     <div class="container">
+        <h1 style="padding: 40px;">Error Categories</h1>
+
 
         <!-- Error Types Links -->
         <div class="text-center">
@@ -233,4 +199,6 @@
 
 </body>
 
+
 </html>
+{% endblock %}

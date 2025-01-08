@@ -18,7 +18,7 @@ import plotly.io as pio
 import plotly.graph_objects as go
 from sqlalchemy import create_engine
 from urllib.parse import quote
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from django.contrib.auth import authenticate, login, logout
 
 
@@ -169,7 +169,7 @@ logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc
 logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
 
 def is_not_staff(user):
-    return  user.groups.filter(name='admins').exists()
+    return  user.groups.filter(name='admin').exists()
 
 
 @login_required
@@ -229,11 +229,11 @@ def logs(request):
         'search_source' :search_source,
         'start_date': start_date.strftime("%Y-%m-%d") if start_date else "",
         'end_date': end_date.strftime("%Y-%m-%d") if end_date else "",
-        'user':user
+        'user':user,
         
     }
     return render(request, 'temp/logtable.html',  context)
-    
+@login_required
 def show(request):
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)
@@ -670,6 +670,7 @@ def network(request):
     
     return render(request, 'temp/network.html', context)
 @login_required
+
 def database(request):
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)
@@ -823,13 +824,7 @@ def Diskspaceerror(request):
                }
     return render(request, 'temp/space_error.html', context)
 
-@login_required
 
-def send_email_view(request):
-  pass
-from django.contrib.auth import authenticate, login
-from django.contrib import messages
-from django.shortcuts import redirect, render
 
 def loginn(request):
     if request.method == 'POST':
@@ -839,14 +834,14 @@ def loginn(request):
         # Authenticate the user
         user = authenticate(username=username, password=password)
         
-        if user is not None:
-            # Log the user in
+        if user is not None:            
             login(request, user)  # Pass both request and user here
-            messages.success(request, "Welcome " + user.first_name)
+            messages.success(request, "Welcome " + user.first_name )
             return redirect('logs')  # Replace 'logs' with the name of your redirect target
         else:
-            messages.error(request, "Invalid username or password.")
+            messages.error(request, "Invalid username or password   ")
             return redirect('loginn')  # Redirect back to login if authentication fails
+   
     return render(request, 'temp/loginn.html')
 
 from django.contrib import messages
@@ -863,25 +858,25 @@ def register(request):
         #print(first_name, last_name, username, email, password)
         if password != confirm_password:
             messages.error(request, "Passwords do not match.")
-            return redirect('login')
+            return redirect('register')
         if User.objects.filter(username=username).exists():
             messages.error(request, "Username already exists.")
-            return redirect('login')
+            return redirect('register')
         if User.objects.filter(email=email).exists():
             messages.error(request, "Email already exists.")
-            return redirect('login')
+            return redirect('register')
         user = User.objects.create_user(username=username, password=password, email=email, first_name = first_name, last_name = last_name)
         
         user.save()
-        user = authenticate(username=username, password=password)
-        if user is not None:
-            login(request, user)
+        messages.success(request, "Registration success ")
+      
 
             
 
     return render(request, 'temp/register.html')
 @login_required
 @user_passes_test(is_not_staff, login_url='/permission-denied/')  # Redirect to a permission denied page if user is staff
+@login_required
 
 def source_cat(request):
     query = "SELECT timestamp, source, message FROM logs"
@@ -906,8 +901,7 @@ def source_cat(request):
 
     return render(request, 'temp/source_cat.html', context)
 
-def test(request):
-    return render(request, 'temp/test.html')
+
 
 def is_critical(message):
     # List of critical keywords

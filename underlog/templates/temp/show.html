@@ -1,78 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Home Page{% endblock %}
+{% block content %}
+
 {% load static %}
 <style>
     body {
         font-family: Arial, sans-serif;
         background-color: #f4f4f4;
-        margin: 0;
+        margin: 100;
         padding: 0;
     }
 
-    nav {
-        background-color: #042208;
-        padding: 20px;
-        text-align: center;
-    }
 
-    nav a {
-        margin: 0 15px;
-        color: white;
-        text-decoration: none;
-        font-size: 18px;
-        font-weight: bold;
-        padding: 10px 20px;
-        background-color: #007BFF;
-        border-radius: 5px;
-        transition: background-color 0.3s, transform 0.2s;
-    }
+/* General Styles for the container */
+.container1 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 items per row */
+    gap: 20px; /* Adds space between items */
+    margin-top: 3rem; /* 3 rem units of space */
 
-    nav a:hover {
-        background-color: #0056b3;
-        transform: scale(1.05);
-    }
+}
 
-    h1 {
-        text-align: center;
-        color: #333;
-        margin-top: 20px;
-    }
+.image-container {
+    background-color: #fff;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
 
-    /* Flexbox container for images */
-    .container {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between; /* Distribute space evenly */
-        gap: 20px; /* Space between images */
-        padding: 20px;
-    }
+/* Optional: Makes the image-container content responsive */
+.image-container img {
+    width: 100%;
+    height: auto;
+}
 
-    .image-container {
-        width: 48%; /* Two images per row, each taking up 48% of the container width */
-        text-align: center;
-        margin-bottom: 20px; /* Space below each image */
-        box-sizing: border-box;
-    }
+.loader {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1000;
+        display: none; /* Initially hidden */
+        background-color: rgba(255, 255, 255, 0.5); /* Transparent white background with slight opacity */
 
-    /* Optional: If you want to add some responsiveness for smaller screens */
-    @media (max-width: 768px) {
-        .container {
-            flex-direction: column; /* Stack images on top of each other on small screens */
-        }
-
-        .image-container {
-            width: 100%; /* Images take full width on smaller screens */
-        }
+        
     }
+    .loader img {
+    width: 100px; /* Set the width of the loading GIF */
+    height: auto; /* Maintain aspect ratio */
+    opacity: 0.7; /* Optional: adjust the opacity for transparency */
+}
+
+
 </style>
 
-<nav>
-    <a href="/errorcategory" class="styled-link">Error Category</a>
-    <a href="/logs" class="styled-link">All Logs</a>
-    <a href="/source_cat" class="styled-link">Source Category</a>
-</nav>
-
-<div class="container">
-
-    <div class="image-container" >
+<div class="loader">
+  <img src="{% static 'images/loading.gif' %}" alt="Loading..."></div>
+<div class="container1">
+    <div class="image-container">
         {{ plot_div|safe }} 
     </div>
     <div class="image-container">
@@ -90,5 +78,21 @@
     <div class="image-container">
         {{ pie_chart_html|safe }}
     </div>
-
 </div>
+
+<script>
+    // Show loader when the page starts to reload or refresh
+    window.addEventListener('beforeunload', function() {
+        var loader = document.querySelector('.loader');
+        loader.style.display = 'block';  // Show the loader when page reload starts
+    });
+
+    // Hide loader once the page is completely loaded
+    window.addEventListener('load', function() {
+        var loader = document.querySelector('.loader');
+        loader.style.display = 'none';  // Hide the loader once the page reload completes
+    });
+</script>
+
+
+{% endblock %}

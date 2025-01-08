@@ -1,9 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Top 10 Sources</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -12,10 +12,7 @@
             padding: 20px;
         }
 
-        h3 {
-            text-align: center;
-            color: #333;
-        }
+       
 
         table {
             width: 60%;
@@ -55,62 +52,19 @@
             border: 1px solid #ddd;
         }
 
-        caption {
-            font-size: 18px;
-            font-weight: bold;
-            padding: 10px;
-            color: #333;
-        }
-        nav {
-                background-color: #444;
-                display: flex;
-                justify-content: center;
-                padding: 10px;
-            }
-            nav a {
-                color: white;
-                text-decoration: none;
-                padding: 10px 20px;
-                font-size: 18px;
-                margin: 0 10px;
-                border-radius: 5px;
-                transition: background-color 0.3s;
-            }
-            nav a:hover {
-                background-color: #555;
-            }
-            .styled-link {
-                display: inline-flex;
-                background-color: #0056b3;
-                align-items: center;
-                text-decoration: none;
-                font-size: 16px;
-                color: white;
-                padding: 10px;
-                border: 1px solid #007BFF;
-                border-radius: 5px;
-                transition: all 0.3s ease;
-            }
-            .styled-link:hover {
-                background-color: #0056b3;
-                transform: scale(1.05);
-            }
-            .styled-link:focus {
-                outline: 2px solid #0056b3;
-                outline-offset: 4px;
-            }
+        
+
     </style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 10 Sources</title>
+    
 </head>
 
-<nav>
-    <a href="/show" class="styled-link"> Graphica</a>
-    <a href="/errorcategory" class="styled-link"> Error Category</a>
-        <a href="/logs" class="styled-link">ALL Logs</a>
 
-
-</nav>
 <body>
-    <h3>Top 10 Sources</h3>
+    <h3 style="padding: 50px;">Top 10 Sources</h3>
     <table>
         <thead>
             <tr>
@@ -133,3 +87,4 @@
     </table>
 </body>
 </html>
+{% endblock %}
