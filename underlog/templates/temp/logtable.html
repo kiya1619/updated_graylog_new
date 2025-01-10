@@ -246,21 +246,22 @@
 
         /* Add these styles to your CSS file */
 
-        .message {
-        background-color: #f8d7da; /* Example background for errors */
-        color: #721c24;
-        padding: 2px;
-        width: 500px;
-        margin: 0px 0;
-        border-radius: 5px;
-        font-size: 16px;
-        opacity: 1;
-        font-weight: bold;
-        transition: opacity 1s ease-out; /* Smooth fade-out transition */
-        position: absolute; /* Enable positioning */
-         /* Center vertically */
-        left: 40%;
-        text-align: center; /* Center horizontally */
+            .message {
+            background-color: #f8d7da; /* Example background for errors */
+            color: #721c24;
+            padding: 9px;
+            width: 500px;
+            margin: 0px 0;
+            border-radius: 5px;
+            font-size: 16px;
+            opacity: 1;
+            font-weight: bold;
+            transition: opacity 1s ease-out; /* Smooth fade-out transition */
+            position: absolute; /* Enable positioning */
+            /* Center vertically */
+            left: 40%;
+            
+            text-align: center; /* Center horizontally */
  /* Optional: Limit the width for smaller screens */
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Optional: Add a subtle shadow */
         }
@@ -304,19 +305,19 @@
 
 <body>
     
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
+            {{ message }} <i class="fa fa-grin" style="font-size: 17px; color: green;"></i> 
 
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
     <!-- Main Content -->
     <div class="container1">
-        {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
-                {{ message }} <i class="fa fa-grin" style="font-size: 17px; color: green;"></i> 
-
-            </div>
-            {% endfor %}
-        </div>
-        {% endif %}
+        
 
 
         <p>Total log = {{ cnt }}</p>
