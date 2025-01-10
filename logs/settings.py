@@ -53,9 +53,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-        'underlog.middleware.AutoLogoutMiddleware',
+    'underlog.middleware.AutoLogoutMiddleware',
+
 
 ]
+
 # settings.py
 
 # Set session expiry to 30 minutes (1800 seconds)

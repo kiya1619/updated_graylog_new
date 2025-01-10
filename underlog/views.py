@@ -222,6 +222,11 @@ def logs(request):
     paginator = Paginator(logs_list, 30)  
     page_number = request.GET.get('page') 
     page_obj = paginator.get_page(page_number)
+    
+    
+    user_groups = request.user.groups.values_list('name', flat=True)  # Get all group names for the user
+    is_staff = 'staff' in user_groups
+    is_admin = 'admin' in user_groups
 
     context = {
         'page_obj': page_obj,
@@ -230,6 +235,9 @@ def logs(request):
         'start_date': start_date.strftime("%Y-%m-%d") if start_date else "",
         'end_date': end_date.strftime("%Y-%m-%d") if end_date else "",
         'user':user,
+        'is_staff':is_staff,
+        'is_admin':is_admin
+        
         
     }
     return render(request, 'temp/logtable.html',  context)
@@ -444,9 +452,6 @@ def show(request):
     # Add a category column
     logs_df['category'] = logs_df['message'].apply(categorizee_error)
 
-# Debug: Check if all categories are being recognized
-    print("Category counts:")
-    print(logs_df['category'].value_counts())
 
     # Filter logs with valid categories (optional: exclude GeneralError if desired)
     categorized_logs_df = logs_df
@@ -456,8 +461,7 @@ def show(request):
     error_trends = categorized_logs_df.groupby(['day_hour', 'category']).size().unstack(fill_value=0)
 
     # Debug: Check the grouped data
-    print("Grouped data:")
-    print(error_trends.head())
+ 
 
     # Create the Plotly figure
     fig = go.Figure()
@@ -507,6 +511,8 @@ def show(request):
         return "Unknown"  # Default if no keywords match
 
     logs_df['severity'] = logs_df['message'].apply(categorize_severity)
+    critical_errors = logs_df[logs_df['severity'] == 'Critical']
+  
     severity_counts = logs_df['severity'].value_counts()
 
     fig_severity = go.Figure(
@@ -581,7 +587,8 @@ def errorcategory(request):
         else:
             return 'GeneralError'
     logs_df['error_category'] = logs_df['message'].apply(categorize_error)
-
+    #severity of errors
+     
     # COUNT THE SAME ERRORS #
     database_error_count = len(logs_df[logs_df['error_category'] == 'DatabaseError'])
     network_error_count = len(logs_df[logs_df['error_category'] == 'NetworkError'])
@@ -668,7 +675,7 @@ def network(request):
     
 
     
-    return render(request, 'temp/network.html', context)
+    return render(request, 'error_categories/network.html', context)
 @login_required
 
 def database(request):
@@ -700,7 +707,7 @@ def database(request):
         'cnt': cnt
     }
 
-    return render(request, 'temp/database.html', context)
+    return render(request, 'error_categories/database.html', context)
 @login_required
 def general(request):
     query = "SELECT timestamp, source, message FROM logs"
@@ -737,7 +744,7 @@ def general(request):
                
                
                }
-    return render(request, 'temp/general.html', context)
+    return render(request, 'error_categories/general.html', context)
 
 @login_required
 def auth(request):
@@ -763,7 +770,7 @@ def auth(request):
        
                
                }
-    return render(request, 'temp/auth.html', context)
+    return render(request, 'error_categories/auth.html', context)
 @login_required
 
 def configuration(request):
@@ -795,7 +802,7 @@ def configuration(request):
        
                
                }
-    return render(request, 'temp/configuration.html', context)
+    return render(request, 'error_categories/configuration.html', context)
 @login_required
 def Diskspaceerror(request):
     query = "SELECT timestamp, source, message FROM logs"
@@ -822,7 +829,7 @@ def Diskspaceerror(request):
        
                
                }
-    return render(request, 'temp/space_error.html', context)
+    return render(request, 'error_categories/space_error.html', context)
 
 
 
@@ -836,7 +843,7 @@ def loginn(request):
         
         if user is not None:            
             login(request, user)  # Pass both request and user here
-            messages.success(request, "Welcome " + user.first_name )
+            messages.success(request, "Welcome " + str(user.first_name).capitalize() )
             return redirect('logs')  # Replace 'logs' with the name of your redirect target
         else:
             messages.error(request, "Invalid username or password   ")
@@ -875,8 +882,7 @@ def register(request):
 
     return render(request, 'temp/register.html')
 @login_required
-@user_passes_test(is_not_staff, login_url='/permission-denied/')  # Redirect to a permission denied page if user is staff
-@login_required
+#@user_passes_test(is_not_staff, login_url='/permission-denied/')  # Redirect to a permission denied page if user is staff
 
 def source_cat(request):
     query = "SELECT timestamp, source, message FROM logs"
@@ -902,33 +908,105 @@ def source_cat(request):
     return render(request, 'temp/source_cat.html', context)
 
 
+severity_keywords =  {
+        "Critical": ["critical", "fatal", "emergency"],
+        "High": ["high", "severe", "major"],
+        "Medium": ["medium", "moderate", "warning"],
+        "Low": ["low", "minor", "info", "notice"]
+    } 
 
-def is_critical(message):
-    # List of critical keywords
-    critical_keywords = {'critical', 'fatal', 'emergency'}
-    
-    
-    # Convert message to lowercase for case-insensitive matching
-    message = message.lower()
-    
-    # Check if any word in the critical set exists in the message
-    return any(word in message for word in critical_keywords)
 def criticall(request):
-    logs_df['severity'] = logs_df['message'].apply(lambda x: 'Critical' if is_critical(x) else 'Not Critical')
-    critical_messages = logs_df[logs_df['severity'] == 'Critical']
-    critical_messages_list = critical_messages[['timestamp', 'source', 'message']].to_dict('records')
-    cnt = len(critical_messages_list)
-    context = {
-        'critical_messages': critical_messages_list,
-        'cnt':cnt
-        
-    }
     
-   
+    
+    
+    def categorize_severity(message):
+        message_lower = str(message).lower()
+        for level, keywords in severity_keywords.items():
+            if any(keyword.lower() in message_lower for keyword in keywords):
+                return level
+        return "Unknown"  # Default if no keywords match
+
+    logs_df['severity'] = logs_df['message'].apply(categorize_severity)
+    critical_errors = logs_df[logs_df['severity'] == 'Critical']
+    critical_errors_list = critical_errors.to_dict(orient='records')
+  
+
+    context = {
+       'critical_errors' :critical_errors_list,
+       'cnt' :len(critical_errors_list)
+    }
 
     
     
-    return render(request, 'temp/criticall.html', context)
+    return render(request, 'severity_category/criticall.html', context)
+def high(request):
+
+    def categorize_severity(message):
+        message_lower = str(message).lower()
+        for level, keywords in severity_keywords.items():
+            if any(keyword.lower() in message_lower for keyword in keywords):
+                return level
+        return "Unknown"  # Default if no keywords match
+
+    logs_df['severity'] = logs_df['message'].apply(categorize_severity)
+    high_error = logs_df[logs_df['severity'] == 'High']
+    high_errors_list = high_error.to_dict(orient='records')
+  
+
+    context = {
+       'high_error' :high_errors_list,
+       'cnt' :len(high_errors_list)
+    }
+
+    
+    
+    return render(request, 'severity_category/high.html', context)
+def medium(request):
+
+    def categorize_severity(message):
+        message_lower = str(message).lower()
+        for level, keywords in severity_keywords.items():
+            if any(keyword.lower() in message_lower for keyword in keywords):
+                return level
+        return "Unknown"  # Default if no keywords match
+
+    logs_df['severity'] = logs_df['message'].apply(categorize_severity)
+    medium_error = logs_df[logs_df['severity'] == 'Medium']
+    medium_errors_list = medium_error.to_dict(orient='records')
+
+  
+
+    context = {
+       'medium_error' :medium_errors_list,
+       'cnt' :len(medium_errors_list)
+    }
+
+    
+    
+    return render(request, 'severity_category/medium.html', context)
+def low(request):
+
+    def categorize_severity(message):
+        message_lower = str(message).lower()
+        for level, keywords in severity_keywords.items():
+            if any(keyword.lower() in message_lower for keyword in keywords):
+                return level
+        return "Unknown"  # Default if no keywords match
+
+    logs_df['severity'] = logs_df['message'].apply(categorize_severity)
+    low_error = logs_df[logs_df['severity'] == 'Low']
+    low_errors_list = low_error.to_dict(orient='records')
+  
+
+    context = {
+       'low_error' :low_errors_list,
+       'cnt' :len(low_errors_list)
+    }
+
+    
+    
+    return render(request, 'severity_category/low.html', context)
+
 
 def export_error_logs_csv(request, error_type):
     # Read the logs CSV (or use the already filtered logs if they are passed in context)

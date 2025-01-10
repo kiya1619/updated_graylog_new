@@ -9,7 +9,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log Data Analysis</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -98,7 +98,7 @@
         }
 
         .styled-link:hover {
-            background-color: #0056b3;
+ 
             transform: scale(1.05);
         }
 
@@ -122,17 +122,11 @@
       
     </style>
 </head>
+<title>Error category</title>
 {% load static %}
 
 <body>
 
-    <!-- Header Section -->
-
-
-   
-    
-
-    <!-- Main Content -->
     <div class="container">
         <h1 style="padding: 40px;">Error Categories</h1>
 
@@ -147,7 +141,14 @@
             <a href="/configuration" class="styled-link">Config log <p class="red">({{ config_count }})</p></a>
             <a href="/Diskspaceerror  " class="styled-link">Disk Space  <p class="red">({{ space_error }})</p></a>
 
-
+        </div>
+        <div class="severity" style="text-align: center;">
+            <h2>Severity of errors</h2>
+            <a href="/criticall" class="styled-link"> Critical Errors</a>
+            <a href="/high" class="styled-link"> High Errors</a>
+            <a href="/medium" class="styled-link"> Medium Errors </a>
+            <a href="/low"class="styled-link"> Low Errors</a>
+            
         </div>
 
         <!-- Error Types Table -->

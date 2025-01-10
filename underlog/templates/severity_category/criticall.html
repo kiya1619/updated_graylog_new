@@ -37,12 +37,14 @@ table {
 <table>
 <tr>
 
+    <th>#</th>
     <th>Timestamp</th>
     <th>source</th>
     <th>Messages ({{ cnt }})</th>
 </tr>
-{% for message in critical_messages %}
+{% for message in critical_errors %}
 <tr>
+    <td>{{ forloop.counter }}</td>
     <td>{{ message.timestamp }}</td>
     <td>{{ message.source }}</td>
     <td>{{ message.message }}</td>

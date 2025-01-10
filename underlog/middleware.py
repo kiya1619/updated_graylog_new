@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 from django.conf import settings
 from django.shortcuts import redirect
+from django.contrib import messages
 
 class AutoLogoutMiddleware:
     def __init__(self, get_response):
@@ -18,6 +19,8 @@ class AutoLogoutMiddleware:
                 if now - last_activity_time > timedelta(seconds=settings.SESSION_COOKIE_AGE):
                     from django.contrib.auth import logout
                     logout(request)
+
+                    messages.info(request, "Session timeout login again "  )
                     return redirect('loginn')  # Adjust to your login URL
 
             # Update session with current timestamp

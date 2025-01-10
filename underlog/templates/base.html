@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Responsive Navbar</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         /* General Styles */
@@ -185,10 +184,10 @@
     <nav class="navbar">
         <!-- Left Side Links -->
         <div class="navbar-left">
-            <a style="color: orange; font-size: larger; font-weight: bold;">Log Viewer</a>
-            <a href="/logs">All Logs <i class="fa fa-list"></i>
+            {% if is_admin %}
 
-            </a>
+            <a style="color: orange; font-size: larger; font-weight: bold;">Log Viewer</a>
+            <a href="/logs">All Logs <i class="fa fa-list"></i></a>
             <a href="/errorcategory/">Error Category <i class="fa fa-fire"></i>
 
 
@@ -198,16 +197,24 @@
 
             </a>
             <a href="/show/">Visualize <i class="fa fa-chart-pie"></i> </a>
+            {% elif is_staff %}
+            <a href="/logs">All Logs <i class="fa fa-list"></i>
+            <a href="/source_cat/">Source Category <i class="fa fa-desktop"></i></a>
+            
+
+                {% endif %}
+            
         </div>
         <!-- Right Side Login Button -->
         <div class="navbar-right">
             {% if user.is_authenticated %}
             <div class="dropdown">
-                <button class="dropbtn" ><i class="fa fa-user"></i>   {{user.first_name}} {{ user.last_name }} <i class="fa fa-caret-down" style="font-size: 16px;"></i>
+                <button class="dropbtn">
+                    <i class="fa fa-user"></i> {{ user.first_name }} {{ user.last_name }}
+                    <i class="fa fa-caret-down" style="font-size: 16px;"></i>
                 </button>
                 <div class="dropdown-content">
-                  <a href="{% url 'logout' %}">Logout</a>
-
+                    <a href="{% url 'logout' %}">Logout</a>
                 </div>
               </div>
             
@@ -219,6 +226,7 @@
             {% else %}
                 <a href="/loginn/" class="login-btn">Login</a>
             {% endif %}
+            
         </div>
     </nav>
 
