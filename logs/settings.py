@@ -170,4 +170,3 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 
-CSV_PATH = os.path.join(BASE_DIR, 'underlog/static/logs/processed_logs10.csv')

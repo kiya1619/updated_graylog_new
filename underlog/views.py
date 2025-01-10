@@ -22,7 +22,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib.auth import authenticate, login, logout
 
 
-from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.decorators import login_required, user_passes_test, permission_required    
 
 # PostgreSQL Configuration
 db_host = "localhost"
@@ -830,7 +830,7 @@ def Diskspaceerror(request):
                
                }
     return render(request, 'error_categories/space_error.html', context)
-
+    
 
 
 def loginn(request):
@@ -914,7 +914,7 @@ severity_keywords =  {
         "Medium": ["medium", "moderate", "warning"],
         "Low": ["low", "minor", "info", "notice"]
     } 
-
+@user_passes_test(is_not_staff, login_url='/permission-denied/')
 def criticall(request):
     
     

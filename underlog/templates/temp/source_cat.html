@@ -4,12 +4,13 @@
 
 <!DOCTYPE html>
 <html lang="en">
+   <head> 
     <style>
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f4f9;
             margin: 0;
-            padding: 20px;
+            padding: 0px;
         }
 
        
@@ -55,7 +56,7 @@
         
 
     </style>
-<head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Top 10 Sources</title>
@@ -64,27 +65,29 @@
 
 
 <body>
-    <h3 style="padding: 50px;">Top 10 Sources</h3>
-    <table>
-        <thead>
-            <tr>
-                <th>Source</th>
-                <th>Server name</th>
-                <th>count</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for source in top_sources %}
-        <tr>
-            <td>{{ source.source }}</td>
-            <td>{{ source.description }}</td>
-            <td>{{ source.count }}</td>
-        </tr>
-        {% endfor %}
-
-
-        </tbody>
-    </table>
+    <div style="padding: 50px; border: 1px solid #ccc; border-radius: 10px; max-width: 900px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th colspan="3" style="text-align: center; background-color: white; color: #3498db; font-size: 1.5em; padding: 20px;">Top 10 Sources</th>
+                </tr>
+                <tr>
+                    <th>Source</th>
+                    <th>Server Name</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for source in top_sources %}
+                <tr>
+                    <td>{{ source.source }}</td>
+                    <td>{{ source.description }}</td>
+                    <td>{{ source.count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </body>
 </html>
 {% endblock %}
