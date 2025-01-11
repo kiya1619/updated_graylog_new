@@ -565,7 +565,7 @@ def show(request):
     
     return render(request, 'temp/show.html', context)
 @login_required
-@user_passes_test(is_not_staff, login_url='/permission-denied/')  # Redirect to a permission denied page if user is staff
+     # Redirect to a permission denied page if user is staff
 
 def errorcategory(request):
     query = "SELECT * FROM logs"

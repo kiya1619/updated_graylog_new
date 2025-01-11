@@ -67,7 +67,7 @@ SESSION_COOKIE_AGE = 240  # Time in seconds
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 # Optionally make the session secure (for HTTPS connections)
-SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = False
 
 
 ROOT_URLCONF = 'logs.urls'
