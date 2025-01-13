@@ -178,7 +178,7 @@ def logs(request):
     
 
 
-    query = "SELECT timestamp, source, message FROM logs"
+    query = "SELECT timestamp, source, message,level FROM logs"
     logs_df = pd.read_sql(query, engine)
     logs_df['number'] = range(1, len(logs_df) + 1)
     logs_df['server_name'] = logs_df['source'].apply(lambda x: "Icinga Server" if "hq-osm-t03" in str(x)  

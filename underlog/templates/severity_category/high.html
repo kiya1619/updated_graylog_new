@@ -4,54 +4,54 @@
 
 
 
-    table {
-                width: 100%;
-                margin: 20px 0;
-                border-collapse: collapse;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-            th,
-            td {
-                padding: 15px;
-                text-align: left;
-                border: 1px solid #ddd;
-            }
-    
-            th {
-                background-color: #4CAF50;
-                color: white;
-                font-size: 18px;
-            }
-    
-            tr:nth-child(even) {
-                background-color: #f9f9f9;
-            }
-    
-            tr:hover {
-                background-color: #f1f1f1;
-            }  
+table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 18px;
+        } 
     </style>
     <table>
     <tr>
     
-        <th>#</th>
+       
+    <tr>
+        
+    </tr>
+    
+    <table>
+        <tr>
+            <th>#</th>
         <th>Timestamp</th>
         <th>source</th>
         <th>Messages ({{ cnt }})</th>
     </tr>
-    {% for message in high_error %}
-    <tr>
+        </tr>
+        {% for message in high_error %}
+        <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ message.timestamp }}</td>
         <td>{{ message.source }}</td>
         <td>{{ message.message }}</td>
-    </tr>
-    {% endfor %}
-    
-        
+        </tr>   
+        {% endfor %}
+    </table>  
     
       
     

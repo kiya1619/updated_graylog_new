@@ -121,14 +121,16 @@
             <table>
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>Time</th>
                         <th>Source</th>
-                        <th>Message {{ cnt }}</th>
+                        <th>Message ({{ cnt }})</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for log in network_error_logs.itertuples %}
                     <tr>
+                        <td>{{ forloop.counter }}</td>
                         <td>{{ log.timestamp }}</td>
                         <td>{{ log.source }}</td>
                         <td>{{ log.message }}</td>
