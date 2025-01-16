@@ -1,4 +1,5 @@
-
+{% extends 'base.html' %}
+{% block content %}
 <style>
 
 
@@ -35,14 +36,16 @@
             }  
     </style>
     <table>
+        {% if message %}
+        <h2>Logs with WARNING log level</h2>
     <tr>
-    
+        
         <th>#</th>
         <th>Timestamp</th>
         <th>source</th>
         <th>Messages ({{ cnt }})</th>
     </tr>
-    {% for message in medium_error %}
+    {% for message in logs_df %}
     <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ message.timestamp }}</td>
@@ -50,12 +53,14 @@
         <td>{{ message.message }}</td>
     </tr>
     {% endfor %}
-    
-        
-    
+    {% else %}
+    <div class="container" style="margin: 10%;">
+        <h3  style="font-style: italic; margin: 10%;">There is no DEBUG message </h3>
+    </div>
+    {% endif %}
       
     
     
     </table>
-    
+    {% endblock %}
     

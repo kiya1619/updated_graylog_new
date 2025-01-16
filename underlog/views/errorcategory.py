@@ -1,0 +1,221 @@
+from django.shortcuts import redirect, render 
+from django.contrib.auth.decorators import login_required
+import re 
+import pandas as pd
+from sqlalchemy import create_engine
+from urllib.parse import quote
+
+
+server_names = {
+        'hq-osm-t03': 'Icinga Server',
+        'hq-glg-t01': 'Graylog Server',
+        'ITSMCC_PC08': 'Tsegaye PC',
+        'ISMD-ISMCCD-MA.awash.local': 'Mohammednur pc',
+        'INFDIR_NM_PC09' : 'Abdisa Window',
+        "HQ-ISM-T01":'Windows Server',
+    }
+
+database_error = {
+  "Access denied for user", "Access denied for user (using password: YES)", 
+        "No database selected", "Unknown database", "Table already exists", 
+        "Unknown table", "Unknown column", "Duplicate column name", "Duplicate key name", 
+        "Duplicate entry for key", "You have an error in your SQL syntax", "Query was empty", 
+        "Not unique table/alias", "Invalid default value", "Invalid default value for column",
+        "Too long column", "Too many columns", "Too many key parts", "Too many key parts specified", 
+        "Too many key parts in a table", "Invalid table name", "Index length too long",   
+        "Unknown character set", "Invalid time zone", "Invalid timezone conversion",   
+        "Error in your SQL syntax", "Column count doesn't match value count", "Can't open file", 
+        "Invalid SQLSTATE", "No data", "Unknown table type", "Access denied to database", 
+        "Access denied to table", "Access denied to column", "Table doesn't exist",  
+        "Can't create table", "Can't create database", "Invalid SQL statement", "Too many connections", 
+        "Connection is not available", "Data too long for column", "Value out of range",
+        "Invalid group function", "Incorrect number of arguments", "Incorrect table definition", 
+        "Index already exists", "Can't delete file", "Can't create index", "Invalid index",   
+        "Duplicate column", "Invalid key", "Foreign key constraint failure", "Key length too long", 
+        "Invalid key length", "Invalid foreign key constraint", "Duplicate foreign key",
+        "Can't create foreign key", "Incorrect foreign key", "Invalid data source", "Invalid handler", 
+        "Incorrect syntax", "Invalid handle", "Access denied to stored procedure",
+        "Stored procedure not found", "Invalid stored procedure", "Can't update stored procedure", 
+        "Permission denied for stored procedure", "Can't drop stored procedure",
+        "Can't create stored procedure", "Field not found", "Server shutdown", "Too many database connections", 
+        "Incorrect data source", "Invalid SQL statement", "Invalid privilege",
+        "Cannot find row in given table", "Unknown column", "Unknown column in field list","Lock wait timeout exceeded",
+        "Deadlock found when trying to get lock", "Server gone away", "Too many open files", "Can't open table", 
+    "Cannot connect to MySQL server", "Table is read only", "Table is full",     "Host is blocked", "Can't allocate memory", "Access denied for user to database", 
+    "Query execution was interrupted", "Out of range value for column",     "Invalid connection string", "MySQL server has gone away (packet bigger than max allowed size)", 
+    "Invalid data type for column", "Check constraint violation", "Can't drop database", 
+    "Table already exists in the database", "Cannot update table",     "Lost connection to MySQL server during query", "Too many joins", "Unknown error", 
+    "No matching row in the table"
+    
+}
+network_error = {
+    "Connection timeout", "Network unreachable", "Connection refused", "Connection reset", 
+    "Host not found", "Connection aborted", "DNS lookup failure", "Connection lost", 
+    "Network is down", "No route to host", "Port is closed", "Connection failed", 
+    "Could not establish connection", "SSL handshake failure", "Timeout expired", 
+    "Failed to connect to server", "Server not responding", "Connection closed by remote host", 
+    "Network congestion", "Firewall blocking connection", "Connection throttling", 
+    "IP address not allowed", "TCP connection reset", "Packet loss detected", 
+    "Protocol error", "Out of memory", "Connection limit exceeded", "Connection pooling failed", 
+    "Network protocol mismatch", "Transport error", "Socket error", "Unable to resolve host", 
+    "TLS handshake error", "Connection timeout during handshake", "Unable to reach destination", 
+    "Bad gateway", "Gateway timeout", "Network stack overflow", "Server timeout", 
+    "Routing failure", "Failed to resolve domain", "Network authentication failed", 
+    "Connection dropped", "Error establishing tunnel", "SSL certificate error", 
+    "No network interface available", "Temporary network failure", "Bandwidth limit exceeded", 
+    "Network interface error", "Network interface is down", "IP conflict detected", 
+    "UDP connection error", "TCP timeout", "Failed to send data", "Failed to receive data", 
+    "Ping request timed out", "Unreachable destination", "Server unreachable", "Route unavailable", 
+    "Firewall block", "Unauthorized network access", "Too many open connections", 
+    "Network error on transmission", "Failed to reconnect", "Data transfer error", 
+    "Connection unstable", "Proxy server error", "Connection refused by proxy", 
+    "Unable to reach DNS server", "Unexpected network disconnection"
+    
+    
+}
+authentication_error = {
+    "Invalid credentials", "Authentication failed", "Login failed", "Incorrect username or password",
+    "Account locked", "Account disabled", "Two-factor authentication failed", "Session expired",
+    "Authentication timeout", "Invalid authentication token", "Token expired", 
+    "Access denied", "Permission denied", "Authentication service unavailable", 
+    "Invalid API key", "OAuth token error", "Login attempt exceeded", "Captcha validation failed",
+    "User not found", "Invalid login attempt", "Authentication method not supported", 
+    "Account not verified", "Account suspended", "Unrecognized device", "Password reset failed",
+    "Invalid security answer", "Biometric authentication failed", "Security breach detected", 
+    "Login attempts exceeded", "Invalid refresh token", "Failed to authenticate", "Login locked",
+    "Authentication server error", "Authentication required", "Authorization failed", 
+    "User authentication error", "SSL certificate error", "Unable to verify identity", 
+    "Authentication expired", "Server refused connection", "Invalid session", "Access token revoked",
+    "Missing credentials", "User not authorized", "User authentication required"
+}
+configuration_error = {
+    "Invalid configuration", "Configuration file not found", "Missing configuration value",
+    "Invalid configuration format", "Configuration error", "Failed to load configuration",
+    "Incorrect settings", "Configuration mismatch", "Configuration not applied", 
+    "Unsupported configuration option", "Syntax error in configuration file", 
+    "Missing required parameter", "Configuration value out of range", "Invalid parameter value", 
+    "Configuration conflict", "Failed to parse configuration", "Configuration update failed", 
+    "Invalid default settings", "Permission denied to modify configuration", "Configuration file corrupted", 
+    "Unable to read configuration", "Invalid config path", "Service misconfigured", 
+    "Dependency missing in configuration", "Incorrect service configuration", 
+    "Failed to apply changes to configuration", "Configuration timeout", "Default settings not found", 
+    "Invalid environment configuration", "Network configuration error", "Configuration key missing",
+    "Failed to save configuration", "Invalid input in configuration", "Configuration overwrite failed", 
+    "Unresolved configuration variable", "Configuration not compatible with current version", 
+    "Application misconfigured", "Configuration validation failed", "Failed to connect to config server",
+    "System configuration error", "Service configuration conflict", "Configuration loading error",
+    "Error reading config file", "Incompatible configuration settings", "Failed to initialize configuration", 
+    "Configuration not found", "Configuration file read-only", "Database configuration error",
+    "Application startup error due to configuration", "Resource allocation error in configuration"
+}
+disk_space_error = {
+    "No space left on device", "Disk quota exceeded", "File system full", 
+    "Failed to allocate memory", "Unable to write to disk", "Out of disk space", 
+    "Disk write failed", "Disk is read-only", "I/O error", 
+    "Insufficient storage available", "File too large", "Partition full", 
+    "Unable to extend partition", "Temporary directory full", "Quota exceeded for user", 
+    "Cannot create file, out of space", "Cannot open file, disk full", 
+    "Device not ready", "Drive not accessible", "Disk error on write", 
+    "Volume is full", "Write error on device", "Error writing to disk", 
+    "Filesystem too large", "Directory entry full", "Swap space exhausted", 
+    "Disk buffer overflow", "Maximum file size reached", "Disk threshold exceeded", 
+    "Filesystem corrupt", "Insufficient disk resources", "Cannot save file", 
+    "File system not mounted", "Disk unavailable", "Write cache full", 
+    "Out of inodes", "Cannot allocate block", "Block allocation failed", 
+    "Metadata space exhausted", "Disk resource busy", "File allocation table full",
+    'error opening new segment file for wal'
+}
+'''database_error_regex = re.compile(r"(" + "|".join(map(re.escape, database_error)) + r")", re.IGNORECASE)
+network_error_regex = re.compile(r"(" + "|".join(map(re.escape, network_error)) + r")", re.IGNORECASE)
+authentication_error_regex = re.compile(r"(" + "|".join(map(re.escape, authentication_error)) + r")", re.IGNORECASE)
+configuration_error_regex = re.compile(r"(" + "|".join(map(re.escape, configuration_error)) + r")", re.IGNORECASE)'''
+
+# PostgreSQL Configuration
+db_host = "localhost"
+db_name = "graylog"
+db_user = "postgres"
+db_password = quote("admin@123")
+engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
+
+
+
+
+@login_required
+def errorcategory(request):
+    query = "SELECT * FROM logs"
+    logs_df = pd.read_sql(query, con=engine)
+    def categorize_error(message):
+        message_lower = str(message).lower()
+        """Function to categorize error messages based on keywords."""
+        
+        if any(db_error.lower() in message_lower for db_error in network_error):
+            return 'NetworkError'
+        elif any(db_error.lower() in message_lower for db_error in database_error):
+            return 'DatabaseError'
+        elif any(db_error.lower() in message_lower for db_error in configuration_error):
+            return 'ConfigurationError'
+        elif any(db_error.lower() in message_lower for db_error in authentication_error):
+            return 'AuthenticationError'  
+        elif any(db_error.lower() in message_lower for db_error in disk_space_error):
+            return 'Diskspaceerror'      
+        else:
+            return 'GeneralError'
+    logs_df['error_category'] = logs_df['message'].apply(categorize_error)
+    #severity of errors
+     
+    # COUNT THE SAME ERRORS #
+    database_error_count = len(logs_df[logs_df['error_category'] == 'DatabaseError'])
+    network_error_count = len(logs_df[logs_df['error_category'] == 'NetworkError'])
+    auth_count =          len(logs_df[logs_df['error_category'] == 'AuthenticationError'])
+    general_count = len(logs_df[logs_df['error_category'] == 'GeneralError'])
+    config_count = len(logs_df[logs_df['error_category'] == 'ConfigurationError'])
+    client_count = len(logs_df[logs_df['error_category'] == '404badrequest'])
+    space_error = len(logs_df[logs_df['error_category'] == 'Diskspaceerror'])
+
+    total = (database_error_count + network_error_count + auth_count +
+             general_count + config_count + client_count + space_error)
+
+    def normalize_message(message):
+        """Normalize log messages by removing dynamic parts like timestamps and IDs."""
+        # Remove timestamps (e.g., 2024-12-31T08:39:47.346514Z)
+        message = re.sub(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z', '', message)
+        # Remove log IDs (e.g., log_id=0tijknY0000)
+        message = re.sub(r'log_id=[\w\d]+', '', message)
+        # Remove file paths or WAL segment references
+        message = re.sub(r'/[\w/._]+', '', message)
+        # Remove other numbers or dynamic segments (optional)
+        message = re.sub(r'\d+', '', message)
+        return message.strip()
+    logs_df['normalized_message'] = logs_df['message'].apply(normalize_message)
+    normalized_counts = logs_df['normalized_message'].value_counts().head(10)
+    mapping = logs_df.groupby('normalized_message')['message'].first().to_dict()
+
+    top_error_messages = [
+    {'original': mapping[normalized], 'normalized': normalized, 'count': count}
+    for normalized, count in normalized_counts.items()
+]
+
+
+   
+    
+
+
+    # Error occurrences for chart
+    error_counts = logs_df['error_category'].value_counts()
+    context = {
+        'error_counts': error_counts.to_dict(),
+        'database_error_count': database_error_count,
+        'network_error_count': network_error_count,
+        'auth_count': auth_count,
+        'general_count': general_count,
+        'config_count': config_count,
+        'client_count': client_count,
+        'space_error': space_error,
+        'top_error_messages': top_error_messages,
+        'total': total,
+    }
+    
+    
+
+    # Return the response with data to the template
+    return render(request, 'temp/errorcategory.html', context)

@@ -1,6 +1,7 @@
 
 {% extends 'base.html' %}
 {% block content %}
+<title>Critical error</title>
 <style>
 
 
@@ -36,7 +37,9 @@ table {
             background-color: #f1f1f1;
         }  
 </style>
+{% if logs_df %}
 <table>
+    <h2>Logs with CRITICAL log level</h2>
 <tr>
 
     <th>#</th>
@@ -44,7 +47,8 @@ table {
     <th>source</th>
     <th>Messages ({{ cnt }})</th>
 </tr>
-{% for message in critical_errors %}
+
+{% for message in logs_df %}
 <tr>
     <td>{{ forloop.counter }}</td>
     <td>{{ message.timestamp }}</td>
@@ -53,7 +57,9 @@ table {
 </tr>
 {% endfor %}
 
-    
+{% else %}
+<h3 style="font-style: italic; margin: 10%;">No critical message </h3>
+{% endif %}    
 
   
 

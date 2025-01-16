@@ -61,7 +61,7 @@ MIDDLEWARE = [
 # settings.py
 
 # Set session expiry to 30 minutes (1800 seconds)
-SESSION_COOKIE_AGE = 240  # Time in seconds
+SESSION_COOKIE_AGE = 36000  # Time in seconds
 
 # Whether to expire the session when the browser is closed
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True

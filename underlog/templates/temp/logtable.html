@@ -2,7 +2,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-
+{% load static %}
 <!DOCTYPE html>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <html>
@@ -67,11 +67,12 @@
 
 
         table {
-            width: 90%;
+            width: 100%;
             margin: 50px auto;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
             display: block;
-            overflow-x: auto;
+            table-layout: auto;
+            border-collapse: collapse;
         }
 
         th,
@@ -79,7 +80,13 @@
             padding: 15px;
             text-align: left;
             border-bottom: 2px solid #ddd;
+            
         }
+        table td, table th {
+    max-width: 1200px; /* Set a maximum width for columns */
+    overflow: hidden; /* Prevent overflow */
+    text-overflow: ellipsis; /* Show ellipsis when content overflows */
+}
         
 
         th {
@@ -304,7 +311,8 @@
             background-color: #D6EEEE;
         }  
     </style>
-    <title>All Logs </title>
+        <title>All Logs </title>
+
 </head>
 {% load static %}
 
@@ -326,7 +334,9 @@
 
 
         <p>Total log = {{ cnt }}</p>
+        <link rel="icon" href="{% static 'images/Screenshot_1.png' %}" type="image/png">
 
+<link rel="icon" href="{% static 'images/Screenshot_1.png' %}">
         <div class="search-form">
             <form method="get" action="">
                 <!-- Source Filter -->
@@ -348,6 +358,16 @@
 
                 </select>
 
+
+                <label for="log_level">Select Log Level:</label>
+                <select name="log_level" id="log_level">
+                    <option value="">-- All Levels --</option>
+                    <option value="DEBUG" {% if search_log_level == 'debug' %}selected{% endif %}>Debug</option>
+                    <option value="INFO" {% if search_log_level == 'info' %}selected{% endif %}>Info</option>
+                    <option value="WARNING" {% if search_log_level == 'warn' %}selected{% endif %}>Warning</option>
+                    <option value="ERROR" {% if search_log_level == 'error' %}selected{% endif %}>Error</option>
+                    <option value="CRITICAL" {% if search_log_level == 'critical' %}selected{% endif %}>Critical</option>
+                </select>
                 <!-- Date Range Filters -->
                 <label for="start_date">Start Date:</label>
                 <input type="date" name="start_date" id="start_date" value="{{ start_date }}">
@@ -356,6 +376,7 @@
                 <input type="date" name="end_date" id="end_date" value="{{ end_date }}">
 
                 <button type="submit">Search</button>
+                
             </form>
         </div>
         <a href="{% url 'export_all_logs_csv' %}" class="export-btn"><i class="fa fa-download"></i> Export All Logs</a>
@@ -373,39 +394,19 @@
                 </tr>
             </thead>
             <tbody>
-                {% for log in page_obj %}
+                {% for log in logs_list %}
                 <tr>
-                    <td>{{ log.number }}</td>
+                    <td>{{ forloop.counter }}</td>
                     <td>{{ log.timestamp }}</td>
                     <td>{{ log.source }}</td>
                     <td>{{ log.server_name }}</td>
                     <td>{{ log.message }}</td>
-                    <td>{{ log.level }}</td>
+                    <td>{{ log.normalized_level}}</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
 
-        <!-- Pagination controls -->
-        <div class="pagination">
-            {% if page_obj.has_previous %}
-            <a
-                href="?page=1{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">&laquo;
-                First</a>
-            <a
-                href="?page={{ page_obj.previous_page_number }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Previous</a>
-            {% endif %}
-
-            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-
-            {% if page_obj.has_next %}
-            <a
-                href="?page={{ page_obj.next_page_number }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Next</a>
-            <a
-                href="?page={{ page_obj.paginator.num_pages }}{% if search_source %}&source={{ search_source }}{% endif %}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Last
-                &raquo;</a>
-            {% endif %}
-        </div>
 
 
     </div>

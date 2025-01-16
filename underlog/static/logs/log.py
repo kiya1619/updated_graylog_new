@@ -32,7 +32,7 @@ params = {
     "query": "*", 
     "range": 200,  # Logs from the last hour
     "limit": 100000,  
-    "fields": "timestamp,source,message,level"  # Relevant fields
+    "fields": "timestamp,source,level, winlogbeat_log_level ,message"  # Relevant fields
 }
 
 response = requests.get(graylog_url, params=params, auth=(username, password))

@@ -69,10 +69,12 @@
     </div>
     <div class="image-container">
         {{ plot_div_severity|safe }}<br>
-        <a href="/criticall" style="color: white; text-decoration: none; background-color: black; padding: 10px; border: 1px solid #007BFF; border-radius: 5px; margin-right: 10px; font-size: 16px; ">critical</a>
-        <a href="/high" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">High</a>
-        <a href="/medium" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">Medium</a>
-        <a href="/low" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">Low</a>
+        <a href="/criticall" style="color: white; text-decoration: none; background-color: black; padding: 10px; border: 1px solid #007BFF; border-radius: 5px; margin-right: 10px; font-size: 16px; ">Critical</a>
+        <a href="/error" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">Error</a>
+        <a href="/warning" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">Warning</a>
+        <a href="/info" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">Info</a>
+        <a href="/debug" style="color: white; text-decoration: none; background-color: black; padding: 10px;  border: 1px solid #007BFF; border-radius: 5px;margin-right: 10px; font-size: 16px; ">Debug</a>
+
     </div>
     <div class="image-container">
         {{ plot_html|safe }}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Photo Upload</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+    .profile-container {
+      display: inline-block;
+      text-align: center;
+    }
+    .profile-photo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ccc;
+    }
+    .upload-btn {
+      margin-top: 10px;
+    }
+  </style>
+  <div class="container" style="margin: 15%;">
+</head>
+<body>
+  <h1>Profile Section</h1>
+  <div class="profile-container">
+    <img id="profilePhoto" class="profile-photo" src="default-profile.png" alt="Profile Photo">
+    <div class="upload-btn">
+      <input type="file" id="photoUpload" accept="image/*">
+    </div>
+  </div>
+
+  <script>
+    const photoUpload = document.getElementById('photoUpload');
+    const profilePhoto = document.getElementById('profilePhoto');
+
+    photoUpload.addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          profilePhoto.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
+</body>
+</html>
+
+</div>
+
+{% endblock %}
