@@ -191,7 +191,7 @@ def logs(request):
             return log_level_mapping.get(level, "INFO")
 
         # Default to 'INFO' if no valid log level is found
-        return "INFO"
+        return "Unknown"
 
     # Apply the function to normalize log levels in the DataFrame
     
@@ -199,7 +199,6 @@ def logs(request):
     #logs_df['normalized_level'] = logs_df['normalized_level'].str.lower()
 
     severity = logs_df['normalized_level'].value_counts()
-    print(severity  )
     if start_date:
         start_date = datetime.strptime(start_date, "%Y-%m-%d")
     if end_date:
@@ -216,7 +215,7 @@ def logs(request):
     if search_log_level:
         logs_df = logs_df[logs_df['normalized_level'] == search_log_level]  # Now using 'normalized_level'
 
-# Filter by start date
+# Filter by start date.
     
     
 

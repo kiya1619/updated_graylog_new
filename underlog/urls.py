@@ -24,6 +24,9 @@ path('logs/', logs_view.logs, name='logs'),
    path('info/', INFO.low ,name='info'),
    path('debug/', DEBUG.debug ,name='debug'),
    path('export_logs/csv/<str:error_type>/', export_error_logs_csv, name='export_error_logs_csv'),
+   
+   path('export_level_logs/<str:log_level>/', export_level_log, name='export_level_log'),
+   
    path('export_all_logs_csv/csv/all/', export_all_logs_csv, name='export_all_logs_csv'),
    path('logout/', views.logout_view, name='logout'),  # Define the logout URL
    path('accounts/login/', login.loginn, name='login'),  # Custom login view

@@ -362,11 +362,12 @@
                 <label for="log_level">Select Log Level:</label>
                 <select name="log_level" id="log_level">
                     <option value="">-- All Levels --</option>
-                    <option value="DEBUG" {% if search_log_level == 'debug' %}selected{% endif %}>Debug</option>
-                    <option value="INFO" {% if search_log_level == 'info' %}selected{% endif %}>Info</option>
-                    <option value="WARNING" {% if search_log_level == 'warn' %}selected{% endif %}>Warning</option>
-                    <option value="ERROR" {% if search_log_level == 'error' %}selected{% endif %}>Error</option>
-                    <option value="CRITICAL" {% if search_log_level == 'critical' %}selected{% endif %}>Critical</option>
+                    <option value="INFO" {% if search_log_level == 'info' %}selected{% endif %}>INFO</option>
+                    <option value="WARNING" {% if search_log_level == 'warn' %}selected{% endif %}>WARNING</option>
+                    <option value="ERROR" {% if search_log_level == 'error' %}selected{% endif %}>ERROR</option>
+                    <option value="CRITICAL" {% if search_log_level == 'critical' %}selected{% endif %}>CRITICAL</option>
+                    <option value="DEBUG" {% if search_log_level == 'debug' %}selected{% endif %}>DEBUG</option>
+
                 </select>
                 <!-- Date Range Filters -->
                 <label for="start_date">Start Date:</label>

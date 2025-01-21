@@ -290,3 +290,40 @@ def profile(request):
 
 def permission_denied(request):
     return render(request, 'temp/permission_denied.html')
+from .visualize import normalize_level
+def export_level_log(request, log_level):
+    
+    query = "SELECT timestamp, source, message, winlogbeat_log_level, level FROM logs"
+    logs_df = pd.read_sql(query, engine)
+    
+    logs_df['normalized_level'] = logs_df.apply(normalize_level, axis=1)
+
+    leveled_logs = logs_df[logs_df['normalized_level'] == log_level]
+    logs_level = leveled_logs.to_dict('records')
+    
+    if not logs_level:
+        return HttpResponse(f"No {log_level} logs to export.", status=400)
+    
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="{log_level}_logs.csv"'
+
+    # Write data to CSV
+    writer = csv.writer(response)
+
+    # Write the header (column names) correctly as a list
+    writer.writerow(leveled_logs.columns.to_list())  # Convert columns to a list
+
+    # Write data rows
+    for log in logs_level:
+        writer.writerow(log.values())  # Write each log entry's values
+
+    return response
+
+    
+   
+
+        
+    
+    
+    
+    

@@ -135,21 +135,21 @@
         <!-- Error Types Links -->
         <div class="text-center">
             
-            <a href="/general" class="styled-link">General log <p class="red">({{ general_count }})</p></a>
-            <a href="/network" class="styled-link">Network log <p class="red">({{ network_error_count }})</p></a>
-            <a href="/auth" class="styled-link">Authentication log <p class="red"> ({{ auth_count }})</p></a>
-            <a href="/database" class="styled-link">Database log <p class="red"> ({{ database_error_count }})</p></a>
-            <a href="/configuration" class="styled-link">Config log <p class="red">({{ config_count }})</p></a>
-            <a href="/Diskspaceerror  " class="styled-link">Disk Space  <p class="red">({{ space_error }})</p></a>
+            <a href="/general" class="styled-link">General log ( {{ general_count }} )</a>
+            <a href="/network" class="styled-link">Network log ( {{ network_error_count }} )</p></a>
+            <a href="/auth" class="styled-link">Authentication log  ( {{ auth_count }} )</a>
+            <a href="/database" class="styled-link">Database log  ( {{ database_error_count }} )</a>
+            <a href="/configuration" class="styled-link">Config log ( {{ config_count }} )</a>
+            <a href="/Diskspaceerror  " class="styled-link">Disk Space  ( {{ space_error }} )</a>
 
         </div>
         <div class="severity" style="text-align: center;">
             <h2>Severity of errors</h2>
-            <a href="/criticall" class="styled-link"> Critical</a>
-            <a href="/error" class="styled-link"> Errors</a>
-            <a href="/warning" class="styled-link"> Warning </a>
-            <a href="/info"class="styled-link"> Info</a>
-            <a href="/debug"class="styled-link"> Debug</a>
+            <a href="/criticall" class="styled-link"> Critical ({{ critical_count_normalized }})</a>
+            <a href="/error" class="styled-link"> Errors ( {{ error_count_normalized }} )</a>
+            <a href="/warning" class="styled-link"> Warning ( {{ warning_count_normalized }} ) </a>
+            <a href="/info"class="styled-link"> Info ( {{ info_count_normalized }} )</a>
+            <a href="/debug"class="styled-link"> Debug ({{ debug_count_normalized }})</a>
             
         </div>
 

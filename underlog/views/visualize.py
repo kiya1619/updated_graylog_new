@@ -141,7 +141,21 @@ db_user = "postgres"
 db_password = quote("admin@123")
 engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
 
+def normalize_level(row):
+        
+        if pd.notna(row.get('winlogbeat_log_level')):
+            # Convert the value to a string for consistent mapping
+            winlog_level = str(row['winlogbeat_log_level'])
+            return log_level_mapping.get(winlog_level, "INFO")
 
+        # Check if 'level' exists and is not null
+        elif pd.notna(row.get('level')):
+            # Convert the value to a string for consistent mapping
+            level = str(row['level'])
+            return log_level_mapping.get(level, "INFO")
+
+        # Default to 'INFO' if no valid log level is found
+        return "Unknown"
 
 @login_required
 def show(request):
@@ -398,29 +412,10 @@ def show(request):
     #                            Severity Distribution                                       #
     #                                                                                        #
     ##########################################################################################
-    severity_keywords = {
-        "Critical": ["critical", "fatal", "emergency"],
-        "High": ["high", "severe", "major"],
-        "Medium": ["medium", "moderate", "warning"],
-        "Low": ["low", "minor", "info", "notice"]
-    }   
+      
     query = "SELECT timestamp, source, message,level, winlogbeat_log_level FROM logs"
     logs_df = pd.read_sql(query, engine)
-    def normalize_level(row):
-        
-        if pd.notna(row.get('winlogbeat_log_level')):
-            # Convert the value to a string for consistent mapping
-            winlog_level = str(row['winlogbeat_log_level'])
-            return log_level_mapping.get(winlog_level, "INFO")
-
-        # Check if 'level' exists and is not null
-        elif pd.notna(row.get('level')):
-            # Convert the value to a string for consistent mapping
-            level = str(row['level'])
-            return log_level_mapping.get(level, "INFO")
-
-        # Default to 'INFO' if no valid log level is found
-        return "INFO"
+    
 
     # Apply the function to normalize log levels in the DataFrame
     

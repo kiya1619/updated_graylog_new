@@ -4,7 +4,7 @@ import re
 import pandas as pd
 from sqlalchemy import create_engine
 from urllib.parse import quote
-
+from .visualize import normalize_level
 
 server_names = {
         'hq-osm-t03': 'Icinga Server',
@@ -159,7 +159,7 @@ def errorcategory(request):
         elif any(db_error.lower() in message_lower for db_error in disk_space_error):
             return 'Diskspaceerror'      
         else:
-            return 'GeneralError'
+            return 'Generallog'
     logs_df['error_category'] = logs_df['message'].apply(categorize_error)
     #severity of errors
      
@@ -167,7 +167,7 @@ def errorcategory(request):
     database_error_count = len(logs_df[logs_df['error_category'] == 'DatabaseError'])
     network_error_count = len(logs_df[logs_df['error_category'] == 'NetworkError'])
     auth_count =          len(logs_df[logs_df['error_category'] == 'AuthenticationError'])
-    general_count = len(logs_df[logs_df['error_category'] == 'GeneralError'])
+    general_count = len(logs_df[logs_df['error_category'] == 'Generallog'])
     config_count = len(logs_df[logs_df['error_category'] == 'ConfigurationError'])
     client_count = len(logs_df[logs_df['error_category'] == '404badrequest'])
     space_error = len(logs_df[logs_df['error_category'] == 'Diskspaceerror'])
@@ -197,8 +197,15 @@ def errorcategory(request):
 
 
    
+    logs_df['normalized_level'] = logs_df.apply(normalize_level, axis=1)
+    #logs_df['normalized_level'] = logs_df['normalized_level'].str.lower()
+    critical_count_normalized = len(logs_df[logs_df['normalized_level'] == 'CRITICAL'])
+    error_count_normalized = len(logs_df[logs_df['normalized_level'] == 'ERROR'])
+    warning_count_normalized = len(logs_df[logs_df['normalized_level'] == 'WARNING'])
+    info_count_normalized = len(logs_df[logs_df['normalized_level'] == 'INFO'])
+    debug_count_normalized = len(logs_df[logs_df['normalized_level'] == 'DEBUG'])
     
-
+    
 
     # Error occurrences for chart
     error_counts = logs_df['error_category'].value_counts()
@@ -213,6 +220,11 @@ def errorcategory(request):
         'space_error': space_error,
         'top_error_messages': top_error_messages,
         'total': total,
+        'critical_count_normalized':critical_count_normalized,
+        'error_count_normalized': error_count_normalized,
+        'warning_count_normalized': warning_count_normalized,
+        'info_count_normalized': info_count_normalized,
+        'debug_count_normalized': debug_count_normalized,
     }
     
     
