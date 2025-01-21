@@ -169,3 +169,11 @@
     });
 });
 </script>
+<script type="text/javascript">
+    if (window.history && window.history.pushState) {
+        window.history.pushState(null, null, window.location.href);
+        window.onpopstate = function() {
+            window.location.href = '/accounts/login/'; // Redirect to login page
+        };
+    }
+</script>

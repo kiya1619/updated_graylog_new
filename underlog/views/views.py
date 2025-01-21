@@ -17,6 +17,7 @@ from sqlalchemy import create_engine
 from urllib.parse import quote
 from django.contrib.auth.models import User, Group
 from django.contrib.auth import authenticate, login, logout
+from django.utils.cache import patch_cache_control
 
 
 from django.contrib.auth.decorators import login_required, user_passes_test, permission_required    
@@ -283,7 +284,11 @@ def logout_view(request):
     logout(request)
     
     # Redirect to the login page with the 'next' parameter
-    return redirect(f'{next_url}')
+    response =  redirect(f'{next_url}')
+    patch_cache_control(response, no_cache=True, no_store=True, must_revalidate=True)
+    
+    return response
+
 
 def profile(request):
     return render(request, 'temp/profile.html')

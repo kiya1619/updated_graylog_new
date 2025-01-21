@@ -3,6 +3,7 @@ from sqlalchemy import create_engine
 from urllib.parse import quote
 from django.shortcuts import render, redirect
 from .views import server_names
+from django.contrib.auth.decorators import login_required
 
 # PostgreSQL Configuration
 db_host = "localhost"
@@ -12,9 +13,9 @@ db_password = quote("admin@123")
 engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
 
 
-
+@login_required
 def source_cat(request):
-    query = "SELECT timestamp, source, message FROM logs"
+    query = "SELECT timestamp, source, message, level, winlogbeat_log_level FROM logs"
     logs_df = pd.read_sql(query, engine)
 
     # Count occurrences of each source

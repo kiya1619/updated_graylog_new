@@ -8,6 +8,7 @@ from urllib.parse import quote
 from django.core.paginator import Paginator
 from django.shortcuts import render
 from .views import log_level_mapping
+from datetime import datetime
 
 server_names = {
         'hq-osm-t03': 'Icinga Server',

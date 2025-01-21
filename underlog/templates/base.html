@@ -224,6 +224,7 @@
     <!-- Main Content Area -->
     <div class="content">
         {% block content %}
+        
         <!-- Your content goes here -->
         {% endblock %}
     </div>
@@ -250,3 +251,12 @@ document.addEventListener("click", function(event) {
     dropdownContent.style.display = "none";
   }
 });</script>
+<script type="text/javascript">
+    if (window.history && window.history.pushState) {
+        window.history.pushState(null, null, window.location.href);
+        window.onpopstate = function() {
+            window.location.href = '/accounts/login/'; // Redirect to login page
+        };
+    }
+</script>
+
