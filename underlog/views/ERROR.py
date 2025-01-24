@@ -44,12 +44,15 @@ def high(request):
 
     logs_df['normalized'] = logs_df.apply(normalize_level, axis=1)
     logs_df = logs_df[logs_df['normalized'] == 'ERROR']
+    sources = logs_df['source'].unique()
     logs_df = logs_df.to_dict(orient='records')
     cnt = len(logs_df)
 
     context = {
         'logs_df' : logs_df,
-        'cnt':cnt
+        'cnt':cnt,
+        'sources':sources
+        
        
     }
     

@@ -401,10 +401,6 @@ def show(request):
 
     # Check raw counts
 
-    
-
-
-
     # Convert the Plotly figure to HTML for embedding or rendering in your template
     plot_html = pio.to_html(fig, full_html=False)
     ##########################################################################################
@@ -429,7 +425,7 @@ def show(request):
     data=[go.Bar(
         x=severity_counts.index,
         y=severity_counts.values,
-        marker=dict(color=['blue', 'red', 'yellow', 'red', 'green']),
+        marker=dict(color=['skyblue', 'skyblue', 'skyblue', 'skyblue', 'skyblue']),
         text=severity_counts.values,
         textposition='outside',
         hoverinfo='x+y+text'

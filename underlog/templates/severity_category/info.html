@@ -1,6 +1,7 @@
 
 {% extends 'base.html' %}
 {% block content %}
+<title>INFO</title>
 
 <style>
 
@@ -21,13 +22,17 @@
                 padding: 15px;
                 text-align: left;
                 border: 1px solid #ddd;
+
             }
+            th,
+      
     
             th {
                 background-color: #4CAF50;
                 color: white;
                 font-size: 18px;
             }
+            
     
             tr:nth-child(even) {
                 background-color: #f9f9f9;
@@ -77,6 +82,12 @@
                 transform: scale(0.98);
                 /* Slightly shrink when clicked */
             }
+            .message_size{
+                word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            max-width:1200px;
+            }
 
             /* Focus effect for accessibility */
             .export-btn:focus {
@@ -86,8 +97,17 @@
                 /* Add a shadow effect on focus */
             }
     </style>
-    <a href="{% url 'export_level_log' log_level='INFO' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
 {% if logs_df %}
+<h2 style="text-align: center; font-family: 'Arial', sans-serif;">Sources</h2>
+
+<ul style="list-style-type: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center;">
+    {% for source in sources %}
+        <li style="background-color: #f4f4f4; margin: 10px; padding: 15px 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); font-size: 16px; color: #333; width: 200px; text-align: center; transition: transform 0.3s ease-in-out;">
+            {{ source }}
+        </li>
+    {% endfor %}
+</ul>
+
     <table>
     <tr>
         <h2>Logs with Info log level</h2>
@@ -96,16 +116,21 @@
         <th>Timestamp</th>
         <th>source</th>
         <th>Messages ({{ cnt }})</th>
+        <th style="background-color: white; border: none; ;">    <a href="{% url 'export_level_log' log_level='INFO' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
+        </th>
     </tr>
     {% for message in logs_df %}
     <tr>
         <td>{{ forloop.counter }}</td>
         <td>{{ message.timestamp }}</td>
         <td>{{ message.source }}</td>
-        <td>{{ message.message }}</td>
+        <td class="message_size">{{ message.message }}</td>
     </tr>
     {% endfor %}   
+
     </table>
+    
+
     {% else %}
 
     No logs

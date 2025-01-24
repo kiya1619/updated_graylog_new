@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
-<title>High errors</title>
+<title>Error</title>
 <style>
     table {
         width: 100%;
@@ -82,16 +82,27 @@
 
     </tr>
     {% if logs_df %}
-    <a href="{% url 'export_level_log' log_level='ERROR' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
 
     <table>
 
         <h2>Logs with ERROR log level</h2>
+        <h2 style="text-align: center; font-family: 'Arial', sans-serif;">Sources</h2>
+
+<ul style="list-style-type: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center;">
+    {% for source in sources %}
+        <li style="background-color: #f4f4f4; margin: 10px; padding: 15px 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); font-size: 16px; color: #333; width: 200px; text-align: center; transition: transform 0.3s ease-in-out;">
+            {{ source }}
+        </li>
+    {% endfor %}
+</ul>
         <tr>
             <th>#</th>
             <th>Timestamp</th>
             <th>source</th>
             <th>Messages ({{ cnt }})</th>
+            <th style="background-color: white; border: none; ;">    <a href="{% url 'export_level_log' log_level='ERROR' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
+            </th>
+
         </tr>
         </tr>
 
@@ -109,10 +120,20 @@
             <h3 style="font-style: italic; margin: 10%;">There is no ERROR here yet </h3>
         </div>
     
-    </table>
+    
 
 {% endif %}
 
 
 </table>
+<h2 style="text-align: left; font-family: 'Arial', sans-serif;">Sources </h2>
+
+<ul style="list-style-type: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: left;">
+    {% for source in sources %}
+        <li style="background-color: #ffffff; margin: 10px; padding: 15px 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); font-size: 18px; color: #333; width: 200px; text-align: center; transition: transform 0.3s ease-in-out;">
+            {{ source }}
+        </li>
+    {% endfor %}
+</ul>
+
 {% endblock %}

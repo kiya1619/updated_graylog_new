@@ -157,7 +157,12 @@ def is_not_staff(user):
 def logs(request):
     user = request.user
     
+    QQ = "SELECT source FROM logs"
+    DD = logs_df = pd.read_sql(QQ, engine)
+    sources_list = DD['source'].unique()
 
+    
+    print(sources_list)
 
     query = "SELECT timestamp, source, message,level, winlogbeat_log_level FROM logs"
     logs_df = pd.read_sql(query, engine)
@@ -247,7 +252,8 @@ def logs(request):
         'end_date': end_date.strftime("%Y-%m-%d") if end_date else "",
         'user':user,
         'is_staff':is_staff,
-        'is_admin':is_admin
+        'is_admin':is_admin,
+        'sources_list':sources_list
         
         
     }

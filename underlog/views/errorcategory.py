@@ -125,6 +125,21 @@ disk_space_error = {
     "Metadata space exhausted", "Disk resource busy", "File allocation table full",
     'error opening new segment file for wal'
 }
+
+nginx_error = {
+    "502 Bad Gateway", "504 Gateway Timeout",  "500 Internal Server Error", "403 Forbidden",  "404 Not Found",  "Connection refused", "Upstream timed out",  "Connection reset by peer",
+    "No such file or directory",  "Nginx worker process exited on signal", "Too many open files",  "Unable to bind to port", "Access denied by rule", "Nginx configuration test failed",
+    "Invalid or unexpected token", "Broken pipe",  "Permission denied",
+    "Failed to start Nginx service",     "Invalid SSL certificate",  "SSL handshake failed","Host not found in upstream",     "Invalid number of arguments",  "Unknown directive",    "Client sent too large request body",
+    "Client sent invalid request",    "Connection to upstream failed",    "Upstream sent invalid response",   "Header too large",   "Read-only file system",    "File not found",   "Cannot allocate memory",   "Invalid PID file", 
+    "Timeout connecting to upstream",  "Empty or invalid server response", 
+    "Request entity too large",     "Socket is not connected",
+    "Upstream server temporarily disabled",   "Upstream server is unreachable",
+    "Connection timed out while reading response header",  "Client prematurely closed connection",
+    "Bind address already in use", "Invalid host header", "Upstream sent too big header",   "Rewrite or redirect loop detected",
+    "Unable to start worker processes", "Nginx stopped unexpectedly",  "Malformed request",  "Invalid cache configuration",
+    "Cache directory not writable", "Proxy buffer exceeded"
+}
 '''database_error_regex = re.compile(r"(" + "|".join(map(re.escape, database_error)) + r")", re.IGNORECASE)
 network_error_regex = re.compile(r"(" + "|".join(map(re.escape, network_error)) + r")", re.IGNORECASE)
 authentication_error_regex = re.compile(r"(" + "|".join(map(re.escape, authentication_error)) + r")", re.IGNORECASE)
@@ -156,6 +171,8 @@ def errorcategory(request):
             return 'ConfigurationError'
         elif any(db_error.lower() in message_lower for db_error in authentication_error):
             return 'AuthenticationError'  
+        elif any(db_error.lower() in message_lower for db_error in nginx_error):
+            return 'nginx_error' 
         elif any(db_error.lower() in message_lower for db_error in disk_space_error):
             return 'Diskspaceerror'      
         else:
@@ -166,14 +183,18 @@ def errorcategory(request):
     # COUNT THE SAME ERRORS #
     database_error_count = len(logs_df[logs_df['error_category'] == 'DatabaseError'])
     network_error_count = len(logs_df[logs_df['error_category'] == 'NetworkError'])
-    auth_count =          len(logs_df[logs_df['error_category'] == 'AuthenticationError'])
+    auth_count =  len(logs_df[logs_df['error_category'] == 'AuthenticationError'])
     general_count = len(logs_df[logs_df['error_category'] == 'Generallog'])
     config_count = len(logs_df[logs_df['error_category'] == 'ConfigurationError'])
     client_count = len(logs_df[logs_df['error_category'] == '404badrequest'])
     space_error = len(logs_df[logs_df['error_category'] == 'Diskspaceerror'])
+    nginx_errors = len(logs_df[logs_df['error_category'] == 'nginx_error'])
+    
+    c = logs_df[logs_df['error_category'] == 'nginx_error']
+    print(c)
 
     total = (database_error_count + network_error_count + auth_count +
-             general_count + config_count + client_count + space_error)
+             general_count + config_count + client_count + space_error + nginx_errors)
 
     def normalize_message(message):
         """Normalize log messages by removing dynamic parts like timestamps and IDs."""
@@ -218,6 +239,7 @@ def errorcategory(request):
         'config_count': config_count,
         'client_count': client_count,
         'space_error': space_error,
+        'nginx_errors' : nginx_errors,
         'top_error_messages': top_error_messages,
         'total': total,
         'critical_count_normalized':critical_count_normalized,

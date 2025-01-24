@@ -344,17 +344,9 @@
 
                 <select name="source" id="source">
                     <option value="">-- All Sources --</option>
-                    <option value="hq-osm-t03" {% if search_source == 'hq-osm-t03' %}selected{% endif %}>Icinga Server
-                    </option>
-                    <option value="HQ-ISM-T01" {% if search_source == 'HQ-ISM-T01' %}selected{% endif %}>Windows Server
-                    </option>
-                    <option value="hq-glg-t01" {% if search_source == 'hq-glg-t01' %}selected{% endif %}>Graylog Server
-                    </option>
-                    <option value="infdir_nm_pc09" {% if search_source == 'infdir_nm_pc09' %}selected{% endif %}>Abdisa
-                        Windows</option>
-                    <option value="ITSMCC_PC08" {% if search_source == 'itsmcc-pc06' %}selected{% endif %}>Tsegaye Windows
-                    </option>
-                    <option value="ISMD-ISMCCD-MA.awash.local+" {% if search_source == 'ISMD-ISMCCD-MA.awash.local'%}selected{% endif %}>Mohammednur pc</option>
+                    {% for source in sources_list %}
+                    <option value="{{ source }}" {% if search_source == source %}selected{% endif %}>{{ source }}</option>
+                {% endfor %}
 
                 </select>
 
@@ -362,11 +354,11 @@
                 <label for="log_level">Select Log Level:</label>
                 <select name="log_level" id="log_level">
                     <option value="">-- All Levels --</option>
-                    <option value="INFO" {% if search_log_level == 'info' %}selected{% endif %}>INFO</option>
-                    <option value="WARNING" {% if search_log_level == 'warn' %}selected{% endif %}>WARNING</option>
-                    <option value="ERROR" {% if search_log_level == 'error' %}selected{% endif %}>ERROR</option>
-                    <option value="CRITICAL" {% if search_log_level == 'critical' %}selected{% endif %}>CRITICAL</option>
-                    <option value="DEBUG" {% if search_log_level == 'debug' %}selected{% endif %}>DEBUG</option>
+                    <option value="INFO" {% if search_log_level == 'INFO' %}selected{% endif %}>INFO</option>
+                    <option value="WARNING" {% if search_log_level == 'WARNING' %}selected{% endif %}>WARNING</option>
+                    <option value="ERROR" {% if search_log_level == 'ERROR' %}selected{% endif %}>ERROR</option>
+                    <option value="CRITICAL" {% if search_log_level == 'CRITICAL' %}selected{% endif %}>CRITICAL</option>
+                    <option value="DEBUG" {% if search_log_level == 'DEBUG' %}selected{% endif %}>DEBUG</option>
 
                 </select>
                 <!-- Date Range Filters -->

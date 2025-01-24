@@ -134,14 +134,46 @@
 
         <!-- Error Types Links -->
         <div class="text-center">
-            
+            {% if general_count %}
             <a href="/general" class="styled-link">General log ( {{ general_count }} )</a>
-            <a href="/network" class="styled-link">Network log ( {{ network_error_count }} )</p></a>
-            <a href="/auth" class="styled-link">Authentication log  ( {{ auth_count }} )</a>
-            <a href="/database" class="styled-link">Database log  ( {{ database_error_count }} )</a>
-            <a href="/configuration" class="styled-link">Config log ( {{ config_count }} )</a>
-            <a href="/Diskspaceerror  " class="styled-link">Disk Space  ( {{ space_error }} )</a>
+            {% else %}
+            {% endif %}
 
+
+
+            {% if network_error_count %}
+            <a href="/network" class="styled-link">Network log ( {{ network_error_count }} )</p></a>
+            {% else %}
+            {% endif %}
+
+
+            {% if auth_count %}
+            <a href="/auth" class="styled-link">Authentication log  ( {{ auth_count }} )</a>
+            {% else %}
+        {% endif %}
+
+            {% if database_error_count  %}
+            <a href="/database" class="styled-link">Database log  ( {{ database_error_count }} )</a>
+        {% else %}
+        {% endif %}
+
+
+        {% if config_count %}
+            <a href="/configuration" class="styled-link">Config log ( {{ config_count }} )</a>
+            {% else %}
+        {% endif %}
+
+
+        
+            {% if space_error %}
+            <a href="/Diskspaceerror  " class="styled-link">Disk Space  ( {{ space_error }} )</a>
+            {% else %}
+            {% endif %}
+
+            {% if nginx_errors %}
+            <a href="/nginix_error" class="styled-link" style="color: gray; background-color: lightgray;">nginx_errors  ( {{ nginx_errors }} )</a>
+            {% else %}
+            {% endif %}
         </div>
         <div class="severity" style="text-align: center;">
             <h2>Severity of errors</h2>

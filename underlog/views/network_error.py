@@ -36,10 +36,12 @@ def network(request):
  
     logs_df['error_type'] = logs_df['message'].apply(categorize_error)
     network_error_logs = logs_df[logs_df['error_type'] == 'NetworkError']
+    network_error_logs_oriented = network_error_logs.to_dict(orient='records')
     cnt = len(network_error_logs)
 
     context = {
         'network_error_logs': network_error_logs,
+        'network_error_logs_oriented': network_error_logs_oriented,
         'cnt' : cnt
     }
     

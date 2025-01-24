@@ -26,8 +26,6 @@ def register(request):
         
         user.save()
         messages.success(request, "Registration success ")
-      
-
-            
 
     return render(request, 'temp/register.html')
+

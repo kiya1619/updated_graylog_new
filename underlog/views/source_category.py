@@ -20,6 +20,7 @@ def source_cat(request):
 
     # Count occurrences of each source
     source_counts = logs_df['source'].value_counts()
+    sum_source_value = source_counts.sum()
     top_sources = source_counts.head(10)
 
     # Map source names to descriptions
@@ -33,6 +34,7 @@ def source_cat(request):
     # Pass data to the template
     context = {
         'top_sources': top_sources_df.to_dict(orient='records'),  # Convert to a list of dictionaries
+        'sum_source_value':sum_source_value
     }
 
     return render(request, 'temp/source_cat.html', context)

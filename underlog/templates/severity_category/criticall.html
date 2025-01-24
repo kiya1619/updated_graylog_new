@@ -1,120 +1,119 @@
-
 {% extends 'base.html' %}
 {% block content %}
 <title>Critical error</title>
 <style>
+    table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
 
+    th,
+    td {
+        padding: 15px;
+        text-align: left;
+        border: 1px solid #ddd;
+    }
 
+    th {
+        background-color: #4CAF50;
+        color: white;
+        font-size: 18px;
+    }
 
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
 
-table {
-            width: 100%;
-            margin: 20px 0;
-            border-collapse: collapse;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: block;
-            overflow-x: auto;
-            white-space: nowrap;
-        }
-        th,
-        td {
-            padding: 15px;
-            text-align: left;
-            border: 1px solid #ddd;
-        }
+    tr:hover {
+        background-color: #f1f1f1;
+    }
 
-        th {
-            background-color: #4CAF50;
-            color: white;
-            font-size: 18px;
-        }
+    .export-btn {
+        display: inline-block;
+        background-color: transparent;
+        /* Transparent background */
+        color: black;
+        /* Green text color */
+        padding: 12px 20px;
+        /* Padding to make it look good */
+        text-align: center;
+        /* Center the text */
+        text-decoration: none;
+        /* Remove underline */
+        font-size: 16px;
+        /* Larger font */
+        border: 2px solid #4CAF50;
+        /* Green border */
+        border-radius: 8px;
+        /* Rounded corners */
+        transition: background-color 0.3s ease, transform 0.3s ease;
+        /* Smooth transition for hover effect */
+        margin: 10px 0;
+        /* Margin for spacing */
+    }
 
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
-        }
+    .export-btn:hover {
+        background-color: transparent;
+        /* Green background on hover */
+        color: green;
+        /* White text on hover */
+        transform: scale(1.05);
+        /* Slightly enlarge on hover */
+    }
 
-        tr:hover {
-            background-color: #f1f1f1;
-        }  
-        
-        .export-btn {
-                display: inline-block;
-                background-color: transparent;
-                /* Transparent background */
-                color: black;
-                /* Green text color */
-                padding: 12px 20px;
-                /* Padding to make it look good */
-                text-align: center;
-                /* Center the text */
-                text-decoration: none;
-                /* Remove underline */
-                font-size: 16px;
-                /* Larger font */
-                border: 2px solid #4CAF50;
-                /* Green border */
-                border-radius: 8px;
-                /* Rounded corners */
-                transition: background-color 0.3s ease, transform 0.3s ease;
-                /* Smooth transition for hover effect */
-                margin: 10px 0;
-                /* Margin for spacing */
-            }
+    /* Active effect when button is clicked */
+    .export-btn:active {
+        background-color: #388e3c;
+        /* Even darker green when active */
+        transform: scale(0.98);
+        /* Slightly shrink when clicked */
+    }
 
-            .export-btn:hover {
-                background-color: transparent;
-                /* Green background on hover */
-                color: green;
-                /* White text on hover */
-                transform: scale(1.05);
-                /* Slightly enlarge on hover */
-            }
-
-            /* Active effect when button is clicked */
-            .export-btn:active {
-                background-color: #388e3c;
-                /* Even darker green when active */
-                transform: scale(0.98);
-                /* Slightly shrink when clicked */
-            }
-
-            /* Focus effect for accessibility */
-            .export-btn:focus {
-                outline: none;
-                /* Remove the outline */
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-                /* Add a shadow effect on focus */
-            }
+    /* Focus effect for accessibility */
+    .export-btn:focus {
+        outline: none;
+        /* Remove the outline */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        /* Add a shadow effect on focus */
+    }
 </style>
 {% if logs_df %}
-<a href="{% url 'export_level_log' log_level='CRITICAL' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
-
+<a href="{% url 'export_level_log' log_level='CRITICAL' %}" style="margin-top: 40px;" class="export-btn"><i
+        class="fa fa-download"></i> Export</a>
+        <h2>Sources for log contribution</h2>
+        {% for source in sources %}
+        <li>{{ source }}</li>
+        {% endfor %}
 <table>
     <h2>Logs with CRITICAL log level</h2>
-<tr>
+    <tr>
 
-    <th>#</th>
-    <th>Timestamp</th>
-    <th>source</th>
-    <th>Messages ({{ cnt }})</th>
-</tr>
+        <th>#</th>
+        <th>Timestamp</th>
+        <th>source</th>
+        <th>Messages ({{ cnt }})</th>
+    </tr>
 
-{% for message in logs_df %}
-<tr>
-    <td>{{ forloop.counter }}</td>
-    <td>{{ message.timestamp }}</td>
-    <td>{{ message.source }}</td>
-    <td>{{ message.message }}</td>
-</tr>
-{% endfor %}
+    {% for message in logs_df %}
+    <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ message.timestamp }}</td>
+        <td>{{ message.source }}</td>
+        <td>{{ message.message }}</td>
+    </tr>
+    {% endfor %}
 
-{% else %}
-<h3 style="font-style: italic; margin: 10%;">No critical logs </h3>
-{% endif %}    
-
-  
-
+    {% else %}
+    <h3 style="font-style: italic; margin: 10%;">No critical logs </h3>
 
 </table>
 
+
+
+{% endif %}
 {% endblock %}

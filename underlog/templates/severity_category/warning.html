@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block content %}
+<title>Warning</title>
 <style>
 
 
@@ -86,7 +87,15 @@
     </style>
     {% if logs_df %}
     <a href="{% url 'export_level_log' log_level='WARNING' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
+    <h2 style="text-align: left; font-family: 'Arial', sans-serif;">Sources </h2>
 
+    <ul style="list-style-type: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: left;">
+        {% for source in sources %}
+            <li style="background-color: #fffdfd; margin: 10px; padding: 15px 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); font-size: 18px; color: #333; width: 200px; text-align: center; transition: transform 0.3s ease-in-out;">
+                {{ source }}
+            </li>
+        {% endfor %}
+    </ul>
     <table>
 
         <h2>Logs with WARNING log level</h2>
@@ -96,6 +105,8 @@
         <th>Timestamp</th>
         <th>source</th>
         <th>Messages ({{ cnt }})</th>
+        <th style="background-color: white; border: none; ;">    <a href="{% url 'export_level_log' log_level='WARNING' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
+        </th>
     </tr>
     {% for message in logs_df %}
     <tr>
@@ -113,5 +124,7 @@
 
     {% endif %}
     </table>
+
+
     {% endblock %}
     
