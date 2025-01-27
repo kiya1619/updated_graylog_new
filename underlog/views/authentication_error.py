@@ -26,15 +26,23 @@ def auth(request):
         logs_df = logs_df.dropna(subset=['timestamp'])
     logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
     logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
-    regex_pattern = '|'.join(map(re.escape, authentication_error))
-
+    def categorize_error(message):
+        message_lower = str(message).lower()  # Ensure the message is a string and convert it to lowercase
+        if any(db_error.lower() in message_lower for db_error in authentication_error):
+            return 'AuthenticationError'
+        else:
+            return None
     # Filter the logs where the 'message' column contains any of the database errors
-    auth_error_logs = logs_df[logs_df['message'].str.contains(regex_pattern, case=False, na=False)]
-    cnt = len(auth_error_logs)    
+    logs_df['error_type'] = logs_df['message'].apply(categorize_error)
+    Auth_error_logs = logs_df[logs_df['error_type'] == 'AuthenticationError']
+
+    sources = Auth_error_logs['source'].unique()
+    cnt = len(Auth_error_logs)    
 
     # Render database error template
-    context = {'auth_error_logs': auth_error_logs,
+    context = {'Auth_error_logs': Auth_error_logs,
                'cnt':cnt,
+               'sources':sources
        
                
                }

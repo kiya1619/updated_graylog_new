@@ -29,8 +29,8 @@ db_password = quote("admin@123")
 
 # Fetch logs from Graylog
 params = {
-    "query": "*", 
-    "range": 200,  # Logs from the last hour
+    "query": "* AND NOT source:hq-glg-t01", 
+    "range": 2000,  # Logs from the last hour
     "limit": 100000,  
     "fields": "timestamp,source,level, winlogbeat_log_level ,message"  # Relevant fields
 }

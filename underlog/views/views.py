@@ -183,18 +183,7 @@ disk_space_error = {
 }
 
 nginx_error = {
-    "502 Bad Gateway", "504 Gateway Timeout",  "500 Internal Server Error", "403 Forbidden",  "404 Not Found",  "Connection refused", "Upstream timed out",  "Connection reset by peer",
-    "No such file or directory",  "Nginx worker process exited on signal", "Too many open files",  "Unable to bind to port", "Access denied by rule", "Nginx configuration test failed",
-    "Invalid or unexpected token", "Broken pipe",  "Permission denied",
-    "Failed to start Nginx service",     "Invalid SSL certificate",  "SSL handshake failed","Host not found in upstream",     "Invalid number of arguments",  "Unknown directive",    "Client sent too large request body",
-    "Client sent invalid request",    "Connection to upstream failed",    "Upstream sent invalid response",   "Header too large",   "Read-only file system",    "File not found",   "Cannot allocate memory",   "Invalid PID file", 
-    "Timeout connecting to upstream",  "Empty or invalid server response", 
-    "Request entity too large",     "Socket is not connected",
-    "Upstream server temporarily disabled",   "Upstream server is unreachable",
-    "Connection timed out while reading response header",  "Client prematurely closed connection",
-    "Bind address already in use", "Invalid host header", "Upstream sent too big header",   "Rewrite or redirect loop detected",
-    "Unable to start worker processes", "Nginx stopped unexpectedly",  "Malformed request",  "Invalid cache configuration",
-    "Cache directory not writable", "Proxy buffer exceeded"
+   
 }
 database_error_regex = re.compile(r"(" + "|".join(map(re.escape, database_error)) + r")", re.IGNORECASE)
 network_error_regex = re.compile(r"(" + "|".join(map(re.escape, network_error)) + r")", re.IGNORECASE)

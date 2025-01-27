@@ -112,6 +112,14 @@
 
     <a href="{% url 'export_error_logs_csv' error_type='AuthenticationError' %}" style="margin-top: 85px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
     <h3>Authentication Errors</h3>
+    <h3 style="text-align: center;">Sources</h3>
+        <ul style="display: flex; flex-wrap: wrap; gap: 10px;margin-left: 20%; list-style-type: none; padding: 0; align-content: center;">
+            {% for source in sources %}
+                <li style="background-color: #f4f4f4; margin: 10px; padding: 15px 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); font-size: 16px; color: #333; width: 200px; text-align: center; transition: transform 0.3s ease-in-out;">
+                    {{ source }}
+                </li>
+            {% endfor %}
+        </ul>
 
     <table>
         <tr>
@@ -119,7 +127,7 @@
             <th>Source</th>
             <th>Message (total = {{ cnt }})</th>
         </tr>
-        {% for log in auth_error_logs.itertuples %}
+        {% for log in Auth_error_logs.itertuples %}
         <tr>
             <td>{{ log.timestamp }}</td>
             <td>{{ log.source }}</td>

@@ -33,6 +33,7 @@ def configuration(request):
 
     # Filter the logs where the 'message' column contains any of the database errors
     conf_error_logs = logs_df[logs_df['message'].str.contains(regex_pattern, case=False, na=False)]    
+    sources = conf_error_logs['source'].unique()
     cnt = len(conf_error_logs)
 
     #rare error logs
@@ -41,6 +42,7 @@ def configuration(request):
     # Render database error template
     context = {'conf_error_logs': conf_error_logs,
                'cnt':cnt,
+               'sources':sources
        
                
                }

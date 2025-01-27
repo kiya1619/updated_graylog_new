@@ -223,25 +223,15 @@ def logs(request):
 
 # Filter by start date.
     
-    
-
-
-    
-    
-    
     user_groups = request.user.groups.values_list('name', flat=True)  # Get all group names for the user
     is_staff = 'staff' in user_groups
     is_admin = 'admin' in user_groups
     
     
-    
+    logs_df = logs_df.sort_values(by='timestamp', ascending=False)  # Sort by timestamp in descending order
+
     logs_list = logs_df.to_dict(orient="records")
     cnt = len(logs_list)
-    
-    
-
-
-
 
     context = {
         'logs_list': logs_list,

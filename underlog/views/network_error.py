@@ -32,17 +32,19 @@ def network(request):
         if any(db_error.lower() in message_lower for db_error in network_error):
             return 'NetworkError'
         else:
-            pass
+            return None
  
     logs_df['error_type'] = logs_df['message'].apply(categorize_error)
     network_error_logs = logs_df[logs_df['error_type'] == 'NetworkError']
+    sources = network_error_logs['source'].unique()
     network_error_logs_oriented = network_error_logs.to_dict(orient='records')
     cnt = len(network_error_logs)
 
     context = {
         'network_error_logs': network_error_logs,
         'network_error_logs_oriented': network_error_logs_oriented,
-        'cnt' : cnt
+        'cnt' : cnt,
+        'sources':sources
     }
     
 

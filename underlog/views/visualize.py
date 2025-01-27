@@ -205,12 +205,6 @@ def show(request):
 #########################################################################################################
 
 
-
-
-
-
-
-
     def categorize_error(message):
         
         message_lower = str(message).lower()
@@ -229,9 +223,7 @@ def show(request):
             return 'Diskspaceerror'
 
               
-        else:
-            return 'GeneralError'''
-
+        
     
         
     logs_df['error_category'] = logs_df['message'].apply(categorize_error)
@@ -245,6 +237,8 @@ def show(request):
     x=error_counts.index,  # Error categories
     y=error_counts.values,  # Frequency of each error category
     marker=dict(color='skyblue'),
+    text=error_counts.values,  # Display the values on top of the bars
+    textposition='outside',
     )])
 
     # Update the layout of the chart
@@ -256,24 +250,21 @@ def show(request):
         plot_bgcolor='white',  # Set plot background to white
         paper_bgcolor='white',  # Set entire figure background to white
         title_font_size=18,
-        xaxis_title_font_size=14,
-        yaxis_title_font_size=14,
-        margin=dict(l=50, r=50, t=50, b=50)
+        xaxis_title_font_size=12,
+        yaxis_title_font_size=12,
+        margin=dict(l=50, r=50, t=5, b=50)
     )
-
 
     # Convert the Plotly figure to HTML for embedding or rendering in your template
     error_cat = pio.to_html(fig, full_html=False)
     
-    
+
     ##########################################################################################
     #                                                                                        #
     #                                log contibution for error                               #
     #                                                                                        #
     ##########################################################################################
-    
-    
-    
+
     def contains_error_type(message):
         """Check if a message contains any error keyword from the predefined sets."""
         message_lower = str(message).lower()
@@ -351,9 +342,7 @@ def show(request):
             return 'AuthenticationError' 
         elif any(db_error.lower() in message_lower for db_error in disk_space_error):
             return 'Diskspaceerror'     
-        else:
-            return 'GeneralError'''
-
+      
     
     query = "SELECT timestamp, source, message FROM logs"
     logs_df = pd.read_sql(query, engine)

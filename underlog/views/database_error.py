@@ -34,6 +34,7 @@ def database(request):
 
     # Filter the logs where the 'message' column contains any of the database errors
     database_error_logs = logs_df[logs_df['message'].str.contains(regex_pattern, case=False, na=False)]
+    sources = database_error_logs['source'].unique()
 
     # Count the number of database error logs
     cnt = len(database_error_logs)
@@ -44,7 +45,8 @@ def database(request):
     # Prepare the context for rendering
     context = {
         'database_error_logs': database_error_logs,
-        'cnt': cnt
+        'cnt': cnt,
+        'sources':sources
     }
 
     return render(request, 'error_categories/database.html', context)

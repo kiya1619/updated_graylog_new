@@ -27,6 +27,7 @@ def Diskspaceerror(request):
     regex_pattern = '|'.join(map(re.escape, disk_space_error))
 
     space_error = logs_df[logs_df['message'].str.contains(regex_pattern, case=False, na=False)]
+    sources = space_error['source'].unique()
     cnt = len(space_error) 
     
 
@@ -36,6 +37,7 @@ def Diskspaceerror(request):
     # Render database error template
     context = {'space_error': space_error,
                'cnt':cnt,
+               'sources':sources
         
        
                
