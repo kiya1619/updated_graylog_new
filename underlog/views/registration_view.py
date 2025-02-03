@@ -2,7 +2,6 @@
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render
-
 def register(request):
     if request.method == 'POST':
         first_name = request.POST.get('firstname')

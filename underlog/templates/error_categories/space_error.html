@@ -127,6 +127,7 @@
         <table>
             <thead>
                 <tr>
+                    <th>#</th>
                     <th>Time</th>
                     <th>Source</th>
                     <th>Message ({{ cnt }})</th>
@@ -135,6 +136,7 @@
             <tbody>
                 {% for log in space_error.itertuples %}
                 <tr>
+                    <td>{{ forloop.counter }}</td>
                     <td>{{ log.timestamp }}</td>
                     <td>{{ log.source }}</td>
                     <td>{{ log.message }}</td>
