@@ -141,21 +141,56 @@ db_user = "postgres"
 db_password = quote("admin@123")
 engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
 
+log_level_mapping = {
+    "info": "INFO",
+    "error": "ERROR",
+    "warning": "WARNING",
+    "critical": "CRITICAL",
+    "debug": "DEBUG"
+}
+
 def normalize_level(row):
-        
-        if pd.notna(row.get('winlogbeat_log_level')):
-            # Convert the value to a string for consistent mapping
-            winlog_level = str(row['winlogbeat_log_level'])
-            return log_level_mapping.get(winlog_level, "INFO")
+    """
+    Normalize log level from multiple sources:
+    - 'winlogbeat_log_level' column
+    - 'level' column
+    - 'lvl=...' in message
+    - fallback keywords in message
+    """
+    # 1. Check winlogbeat_log_level column
+    if pd.notna(row.get('winlogbeat_log_level')):
+        lvl = str(row['winlogbeat_log_level']).upper()
+        return {"INFO":"INFO", "ERROR":"ERROR","WARN":"WARNING",
+                "WARNING":"WARNING","DEBUG":"DEBUG","CRITICAL":"CRITICAL"}.get(lvl, "INFO")
 
-        # Check if 'level' exists and is not null
-        elif pd.notna(row.get('level')):
-            # Convert the value to a string for consistent mapping
-            level = str(row['level'])
-            return log_level_mapping.get(level, "INFO")
+    # 2. Check level column
+    if pd.notna(row.get('level')):
+        lvl = str(row['level']).upper()
+        return {"INFO":"INFO", "ERROR":"ERROR","WARN":"WARNING",
+                "WARNING":"WARNING","DEBUG":"DEBUG","CRITICAL":"CRITICAL"}.get(lvl, "INFO")
 
-        # Default to 'INFO' if no valid log level is found
-        return "Unknown"
+    # 3. Try regex in message
+    message = str(row.get('message', ''))
+    match = re.search(r"lvl=(info|error|warn|warning|debug|critical)", message, re.IGNORECASE)
+    if match:
+        lvl = match.group(1).upper()
+        return "WARNING" if lvl == "WARN" else lvl
+
+    # 4. Fallback keyword detection
+    msg_lower = message.lower()
+    if "no space left on device" in msg_lower:
+        return "CRITICAL"
+    if "error" in msg_lower:
+        return "ERROR"
+    if "warn" in msg_lower:
+        return "WARNING"
+    if "debug" in msg_lower:
+        return "DEBUG"
+    if "info" in msg_lower:
+        return "INFO"
+
+    # Default
+    return "INFO"
 
 @login_required
 def show(request):
@@ -398,7 +433,7 @@ def show(request):
     #                                                                                        #
     ##########################################################################################
       
-    query = "SELECT timestamp, source, message,level, winlogbeat_log_level FROM logs"
+    query = "SELECT timestamp, source, message,level FROM logs"
     logs_df = pd.read_sql(query, engine)
     
 

@@ -1,179 +1,612 @@
+{% load static %}
 <!DOCTYPE html>
-{% load static   %}
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Page</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(15deg, #9DE9D5, #FEF1A8); /* Deep blue to light blue gradient */
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Awash Bank - Secure Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --primary: #003366;
+      --primary-dark: #002244;
+      --secondary: #0099cc;
+      --light-gray: #f8f9fa;
+      --gray: #6c757d;
+      --white: #ffffff;
+      --error: #dc3545;
+      --success: #28a745;
+      --warning: #ffc107;
+      --info: #17a2b8;
+    }
 
-        .login-container {
-            background-color: white;
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-            width: 350px;
-            text-align: center;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
 
-        h2 {
-            color: #003366;
-            margin-bottom: 20px;
-        }
+    body, html {
+      height: 100%;
+      background-color: var(--light-gray);
+    }
 
-        .input-field {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 16px;
-            box-sizing: border-box;
-        }
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      animation: fadeIn 0.8s ease-out;
+    }
 
-        .input-field:focus {
-            border-color: #003366;
-            outline: none;
-        }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
 
-        .login-btn {
-            background-color: #003366;
-            color: white;
-            padding: 12px;
-            border: none;
-            border-radius: 5px;
-            width: 100%;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s ease;
-        }
+    .login-section {
+      width: 40%;
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background-color: var(--white);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+      position: relative;
+      z-index: 2;
+      transform: translateX(0);
+      transition: transform 0.5s ease;
+    }
 
-        .login-btn:hover {
-            background-color: #0099cc; /* Light blue on hover */
-        }
+    .login-header {
+      margin-bottom: 40px;
+      text-align: center;
+      animation: slideDown 0.6s ease-out;
+    }
 
-        .forgot-password {
-            display: block;
-            margin-top: 10px;
-            color: #003366;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        .forgot-password:hover {
-            text-decoration: underline;
-        }
-
-        .logo {
-            max-width: 200px;
-            margin-bottom: 20px;
-        }
-        /* Add these styles to your CSS file */
-
-
-
-
-
-    .message {
-        background-color: #f8d7da; /* Example background for errors */
-        color: #721c24;
-        padding: 10px;
-        margin: 5px 0;
-        border-radius: 5px;
-        font-size: 16px;
+    @keyframes slideDown {
+      from {
+        transform: translateY(-30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
         opacity: 1;
-        transition: opacity 1s ease-out; /* Smooth fade-out transition */
-        position: relative; /* Positioning for the close button */
+      }
     }
 
-    .message.success {
-        background-color: #d4edda;
-        color: #155724;
+    .bank-logo {
+      width: 300px;
+      margin: 0 auto 25px auto;
+      display: block;
+      transition: transform 0.3s ease;
     }
 
-    .message.info {
-        background-color: #cce5ff;
-        color: #004085;
+    .bank-logo:hover {
+      transform: scale(1.03);
     }
 
-    .message.warning {
-        background-color: #fff3cd;
-        color: #856404;
+    .login-header h2 {
+      color: var(--primary);
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 10px;
     }
 
-    /* Close button styling */
-    
+    .login-header p {
+      color: var(--gray);
+      font-size: 15px;
+    }
 
+    .form-group {
+      position: relative;
+      margin-bottom: 25px;
+      animation: fadeInUp 0.6s ease-out;
+      animation-fill-mode: both;
+    }
 
-    </style>
+    .form-group:nth-child(1) { animation-delay: 0.2s; }
+    .form-group:nth-child(2) { animation-delay: 0.3s; }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .form-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray);
+      font-size: 16px;
+      transition: color 0.3s ease;
+    }
+
+    .login-section input {
+      width: 100%;
+      padding: 14px 15px 14px 45px;
+      margin-bottom: 5px;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      background-color: var(--light-gray);
+    }
+
+    .login-section input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+      background-color: var(--white);
+    }
+
+    .login-section input:focus + i {
+      color: var(--primary);
+    }
+
+    .login-section button {
+      width: 100%;
+      padding: 14px;
+      background-color: var(--primary);
+      border: none;
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-section button:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 51, 102, 0.2);
+    }
+
+    .login-section button:active {
+      transform: translateY(0);
+    }
+
+    .login-section button::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      border-radius: 100%;
+      transform: scale(1, 1) translate(-50%);
+      transform-origin: 50% 50%;
+    }
+
+    .login-section button:focus:not(:active)::after {
+      animation: ripple 0.6s ease-out;
+    }
+
+    @keyframes ripple {
+      0% {
+        transform: scale(0, 0);
+        opacity: 0.5;
+      }
+      100% {
+        transform: scale(20, 20);
+        opacity: 0;
+      }
+    }
+
+    .forgot-password {
+      display: block;
+      text-align: right;
+      margin-top: 15px;
+      color: var(--gray);
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .forgot-password:hover {
+      color: var(--primary);
+      text-decoration: underline;
+      transform: translateX(-3px);
+    }
+
+    .image-section {
+      width: 60%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .image-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(0, 51, 102, 0.7) 0%, rgba(0, 51, 102, 0.3) 100%);
+      z-index: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    .image-section:hover::before {
+      opacity: 0.9;
+    }
+
+    .slideshow-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+      object-fit: cover;
+    }
+
+    .slide.active {
+      opacity: 1;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .image-caption {
+      position: absolute;
+      bottom: 60px;
+      left: 60px;
+      color: var(--white);
+      z-index: 2;
+      max-width: 500px;
+      transform: translateY(20px);
+      transition: transform 0.5s ease;
+    }
+
+    .image-section:hover .image-caption {
+      transform: translateY(0);
+    }
+
+    .image-caption h3 {
+      font-size: 28px;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .image-caption p {
+      font-size: 16px;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+
+    /* Slide indicators */
+    .slide-indicators {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+    .indicator.active {
+      background-color: var(--white);
+      transform: scale(1.2);
+    }
+
+    .indicator:hover {
+      background-color: var(--white);
+    }
+
+    /* Message styles */
+    .messages-container {
+      width: 100%;
+      margin-bottom: 20px;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .alert {
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 1;
+      transition: all 0.5s ease;
+      transform: translateY(0);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .alert.hide {
+      opacity: 0;
+      transform: translateY(-20px);
+      height: 0;
+      padding: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    .alert-error {
+      background-color: rgba(220, 53, 69, 0.1);
+      color: var(--error);
+      border-left: 4px solid var(--error);
+    }
+
+    .alert-success {
+      background-color: rgba(40, 167, 69, 0.1);
+      color: var(--success);
+      border-left: 4px solid var(--success);
+    }
+
+    .alert-info {
+      background-color: rgba(23, 162, 184, 0.1);
+      color: var(--info);
+      border-left: 4px solid var(--info);
+    }
+
+    .alert-warning {
+      background-color: rgba(255, 193, 7, 0.1);
+      color: var(--warning);
+      border-left: 4px solid var(--warning);
+    }
+
+    .close-btn {
+      cursor: pointer;
+      font-size: 18px;
+      margin-left: 15px;
+      transition: transform 0.3s ease;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.2);
+    }
+
+    /* Responsive styles */
+    @media screen and (max-width: 992px) {
+      .login-section {
+        padding: 40px;
+      }
+      
+      .image-caption {
+        left: 40px;
+        bottom: 40px;
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      .container {
+        flex-direction: column;
+      }
+
+      .login-section, .image-section {
+        width: 100%;
+        height: auto;
+      }
+      
+      .login-section {
+        padding: 40px 30px;
+        order: 2;
+      }
+      
+      .image-section {
+        height: 300px;
+        order: 1;
+      }
+      
+      .image-caption {
+        left: 30px;
+        bottom: 30px;
+      }
+      
+      .bank-logo {
+        width: 200px;
+        margin-bottom: 20px;
+      }
+
+      .slide-indicators {
+        bottom: 15px;
+      }
+    }
+  </style>
 </head>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
 <body>
-    <div class="login-container">
-        {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
-                    {{ message }}<i class="fa fa-frown"></i>
-
-
-
-                </div>
-            {% endfor %}
+  <div class="container">
+    <div class="login-section">
+      <div class="login-header">
+        <img src="{% static 'images/Awash_bankk_logo.png' %}" alt="Awash Bank Logo" class="bank-logo">
+        <h2>Welcome</h2>
+        <p>Sign in to your account</p>
+      </div>
+      
+      <!-- Messages Container -->
+      {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}" id="message-{{ forloop.counter }}">
+          <div>
+            <i class="fas 
+            {% if message.tags == 'error' %}fa-exclamation-circle 
+            {% elif message.tags == 'success' %}fa-check-circle 
+            {% elif message.tags == 'warning' %}fa-exclamation-triangle 
+            {% else %}fa-info-circle{% endif %}"></i>
+            {{ message }}
+          </div>
+          <span class="close-btn" onclick="hideMessage('message-{{ forloop.counter }}')">&times;</span>
         </div>
-    {% endif %}
-    <img src="{% static 'images/awash-bank-logo.png' %}" alt="Logo" class="logo">
+        {% endfor %}
+      </div>
+      {% endif %}
+      
+      <form method="POST" action="{% url 'loginn' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <i class="fas fa-user"></i>
+          <input type="text" placeholder="Username" name="username" required />
+        </div>
+        <div class="form-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" placeholder="Password" name="password" required />
+        </div>
+        <button type="submit">Login <i class="fas fa-arrow-right"></i></button>
 
-        <form method="POST" action="">
-            {% csrf_token %}
-            <img src="{% static 'images/new.jpg' %}" alt="Logo" class="logo">
-            <h2>Login</h2>
-
-            <!-- Input fields for username and password -->
-            <input type="text" class="input-field" id="username" name="username" placeholder="Username" required>
-            <input type="password" class="input-field" id="password" name="password" placeholder="Password" required>
-
-            <!-- Submit button -->
-            <button type="submit" class="login-btn">Login</button>
-
-            <!-- Forget password link -->
-           <!-- <a href="#">Forgot password?</a> -->
-           <!-- <a href="/register">Register</a>-->
-        </form>
+      </form>
     </div>
-</form>
+    <div class="image-section">
+      <div class="slideshow-container">
+        <!-- Slides -->
+        <div class="slide active">
+          <img src="{% static 'images/logimage.jpg' %}" alt="Banking Image 1" />
+        </div>
+        <div class="slide">
+          <img src="{% static 'images/log_image.png' %}" alt="Banking Image 2" />
+        </div>
+        
+        <div class="slide">
+          <img src="{% static 'images/log2.png' %}" alt="Banking Image 4" />
+        </div>
+        <div class="slide">
+          <img src="{% static 'images/image.jpg' %}" alt="Banking Image 3" />
+        </div>
+      </div>
+      <div class="image-caption">
+        <h3>Loglyzer</h3>
+        <p> ******** ******** ******** ******** ******** ******** </p>
+      </div>
+      <div class="slide-indicators">
+        <div class="indicator active" onclick="currentSlide(0)"></div>
+        <div class="indicator" onclick="currentSlide(1)"></div>
+        <div class="indicator" onclick="currentSlide(2)"></div>
+        <div class="indicator" onclick="currentSlide(3)"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Hide message with animation
+    function hideMessage(id) {
+      const message = document.getElementById(id);
+      message.classList.add('hide');
+      setTimeout(() => {
+        message.remove();
+      }, 500);
+    }
+
+    // Auto-hide messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+      const messages = document.querySelectorAll('.alert');
+      messages.forEach(message => {
+        setTimeout(() => {
+          message.classList.add('hide');
+          setTimeout(() => {
+            message.remove();
+          }, 500);
+        }, 5000);
+      });
+    });
+
+    // Slideshow functionality
+    let slideIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const indicators = document.querySelectorAll('.indicator');
+    
+    function showSlides() {
+      // Hide all slides
+      slides.forEach(slide => {
+        slide.classList.remove('active');
+      });
+      
+      // Remove active class from all indicators
+      indicators.forEach(indicator => {
+        indicator.classList.remove('active');
+      });
+      
+      // Increment slide index
+      slideIndex++;
+      if (slideIndex >= slides.length) {
+        slideIndex = 0;
+      }
+      
+      // Show current slide
+      slides[slideIndex].classList.add('active');
+      indicators[slideIndex].classList.add('active');
+      
+      // Change slide every 5 seconds
+      setTimeout(showSlides, 5000);
+    }
+    
+    // Manual slide control
+    function currentSlide(n) {
+      slideIndex = n - 1;
+      showSlides();
+    }
+    
+    // Start slideshow
+    showSlides();
+    
+    // Button ripple effect
+    const buttons = document.querySelectorAll('button');
+    buttons.forEach(button => {
+      button.addEventListener('click', function(e) {
+        const rect = button.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        
+        this.appendChild(ripple);
+        
+        setTimeout(() => {
+          ripple.remove();
+        }, 1000);
+      });
+    });
+  </script>
 </body>
 </html>
-<script>
-       document.addEventListener("DOMContentLoaded", () => {
-    const messages = document.querySelectorAll(".message"); // Select all messages
 
-    messages.forEach((messageElement) => {
-        setTimeout(() => {
-            messageElement.style.opacity = "0"; // Fade out the message
-            setTimeout(() => {
-                messageElement.remove(); // Remove the message after the fade-out
-            }, 700); // Additional 1 second for the fade-out duration
-        }, 1500); // Wait 2 seconds before starting the fade-out
-    });
-});
-</script>
-<script type="text/javascript">
-    if (window.history && window.history.pushState) {
-        window.history.pushState(null, null, window.location.href);
-        window.onpopstate = function() {
-            window.location.href = '/accounts/login/'; // Redirect to login page
-        };
-    }
-</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+

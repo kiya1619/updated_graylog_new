@@ -1,5 +1,4 @@
 {% extends 'base.html' %}
-
 {% block content %}
 
 <!DOCTYPE html>
@@ -8,232 +7,591 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <title>Error Categories - System Monitoring</title>
     <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #6c757d;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --info-color: #2980b9;
+            --critical-color: #c0392b;
+            --error-color: #e74c3c;
+            --warning-light: #fef5e7;
+            --info-light: #e8f4fc;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
             margin: 0;
             padding: 0;
+            color: #2d3436;
+            line-height: 1.7;
         }
 
-        .container {
-            width: 100%;
-            margin: 20px auto;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        
+        .dashboard-container {
+            max-width: 1800px;
+            margin: 40px auto;
+            padding: 0 30px;
         }
 
-        h1,
-       
-
-        .text-center {
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        /* Header Styles */
-        header {
-            background-color: #d46a6a;
+        .hero-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
             color: white;
-            padding: 20px 0;
+            padding: 50px 0;
             text-align: center;
+            margin-bottom: 50px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
         }
 
-        header h1 {
+        .hero-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+        }
+
+        h1 {
             margin: 0;
-            font-size: 2.5em;
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, #ecf0f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        /* Navigation Links */
-  
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 15px;
+            font-weight: 400;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin: 60px 0 25px 0;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--medium-gray);
+            font-weight: 600;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 80px;
+            height: 2px;
+            background: var(--secondary-color);
+        }
+
+        h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin: 50px 0 25px 0;
+            font-weight: 600;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            padding: 14px 18px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            background: var(--light-gray);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .btn-apply {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            height: fit-content;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Category Cards */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0 50px 0;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-decoration: none;
+            color: var(--primary-color);
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--medium-gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--secondary-color);
+        }
+
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-color));
+        }
+
+        .category-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .category-count {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin-top: 10px;
+        }
+
+        /* Severity Cards */
+        .severity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin: 30px 0 50px 0;
+        }
+
+        .severity-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .severity-card.critical {
+            border-color: var(--critical-color);
+            background: linear-gradient(135deg, #fff 0%, #ffefed 100%);
+        }
+
+        .severity-card.error {
+            border-color: var(--error-color);
+            background: linear-gradient(135deg, #fff 0%, #ffeaea 100%);
+        }
+
+        .severity-card.warning {
+            border-color: var(--warning-color);
+            background: linear-gradient(135deg, #fff 0%, var(--warning-light) 100%);
+        }
+
+        .severity-card.info {
+            border-color: var(--info-color);
+            background: linear-gradient(135deg, #fff 0%, var(--info-light) 100%);
+        }
+
+        .severity-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .severity-level {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .severity-card.critical .severity-level { color: var(--critical-color); }
+        .severity-card.error .severity-level { color: var(--error-color); }
+        .severity-card.warning .severity-level { color: var(--warning-color); }
+        .severity-card.info .severity-level { color: var(--info-color); }
+
+        .severity-count {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
 
         /* Tables */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin: 40px 0;
+        }
+
         table {
             width: 100%;
-            margin: 20px 0;
             border-collapse: collapse;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: block;
-            overflow-x: auto;
-            white-space: nowrap;
+            font-size: 0.95rem;
         }
-        
-        th,
-        td {
-            padding: 15px;
-            text-align: left;
-            border: 1px solid #ddd;
+
+        thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
         }
 
         th {
-            background-color: #4CAF50;
+            padding: 22px 25px;
+            text-align: left;
             color: white;
-            font-size: 18px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: none;
         }
 
-        tr:nth-child(even) {
-            background-color: #f9f9f9;
+        th:first-child {
+            border-top-left-radius: var(--border-radius);
         }
 
-        tr:hover {
-            background-color: #f1f1f1;
+        th:last-child {
+            border-top-right-radius: var(--border-radius);
         }
 
-        .styled-link {
-            display: inline-flex;
-            background-color: white;
-            align-items: center;
-            text-decoration: none;
-            font-size: 16px;
-            color: #020066;
-            padding: 10px;
-            border: 1px solid #007BFF;
-            border-radius: 5px;
-            transition: all 0.3s ease;
+        td {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--medium-gray);
         }
 
-        .styled-link:hover {
- 
-            transform: scale(1.09);
-            cursor: pointer;
+        tbody tr {
+            transition: var(--transition);
         }
 
-        .styled-link:focus {
-            outline: 2px solid #0056b3;
-            outline-offset: 4px;
+        tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+            transform: scale(1.002);
         }
 
-        .red {
-            color: #F89039;
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .message-cell {
+            max-width: 500px;
+            position: relative;
+        }
+
+        .message-content {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 20px;
+        }
+
+        .message-cell:hover .message-content {
+            white-space: normal;
+            overflow: visible;
+            position: absolute;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-hover);
+            z-index: 100;
+            width: 500px;
+            max-width: 90vw;
+            border: 1px solid var(--medium-gray);
+            left: 0;
+            top: 100%;
+        }
+
+        .count-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        /* Stats Summary */
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 15px 0;
+        }
+
+        .stat-label {
+            color: var(--dark-gray);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         /* Responsive Design */
         @media (max-width: 768px) {
-            nav ClientSideIssue {
+            .dashboard-container {
+                padding: 0 20px;
+                margin: 20px auto;
+            }
+
+            .hero-header {
+                padding: 40px 20px;
+                margin-bottom: 30px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .category-grid,
+            .severity-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                margin: 20px -10px;
+                border-radius: 0;
+            }
+
+            table {
                 display: block;
-                margin: 10px 0;
+                overflow-x: auto;
+            }
+
+            th, td {
+                padding: 15px;
             }
         }
-        tr:nth-child(even) {
-            background-color: #D6EEEE;
-        }   
-      
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .category-card,
+            .severity-card {
+                padding: 20px;
+            }
+        }
     </style>
 </head>
-<title>Error category</title>
-{% load static %}
 
 <body>
-
-    <div class="container">
-        <h1 style="padding: 40px;">Error Categories</h1>
-
-
-        <!-- Error Types Links -->
-        <div class="text-center">
-            {% if general_count %}
-            <a href="/general" class="styled-link">General log ( {{ general_count }} )</a>
-            {% else %}
-            {% endif %}
-
-
-
-            {% if network_error_count %}
-            <a href="/network" class="styled-link">Network log ( {{ network_error_count }} )</p></a>
-            {% else %}
-            {% endif %}
-
-
-            {% if auth_count %}
-            <a href="/auth" class="styled-link">Authentication log  ( {{ auth_count }} )</a>
-            {% else %}
-        {% endif %}
-
-            {% if database_error_count  %}
-            <a href="/database" class="styled-link">Database log  ( {{ database_error_count }} )</a>
-        {% else %}
-        {% endif %}
-
-
-        {% if config_count %}
-            <a href="/configuration" class="styled-link">Config log ( {{ config_count }} )</a>
-            {% else %}
-        {% endif %}
-
-
-        
-            {% if space_error %}
-            <a href="/Diskspaceerror  " class="styled-link">Disk Space  ( {{ space_error }} )</a>
-            {% else %}
-            {% endif %}
-
-            {% if nginx_errors %}
-            <a href="/nginix_error" class="styled-link" style="color: gray; background-color: lightgray;">nginx_errors  ( {{ nginx_errors }} )</a>
-            {% else %}
-            {% endif %}
+    <div class="hero-header">
+        <div class="dashboard-container">
+            <h1>System Monitoring Dashboard</h1>
+            <p class="subtitle">Comprehensive error analysis and monitoring interface</p>
         </div>
-        <div class="severity" style="text-align: center;">
-            <h2>Severity of errors</h2>
-            <a href="/criticall" class="styled-link"> Critical ({{ critical_count_normalized }})</a>
-            <a href="/error" class="styled-link"> Errors ( {{ error_count_normalized }} )</a>
-            <a href="/warning" class="styled-link"> Warning ( {{ warning_count_normalized }} ) </a>
-            <a href="/info"class="styled-link"> Info ( {{ info_count_normalized }} )</a>
-            <a href="/debug"class="styled-link"> Debug ({{ debug_count_normalized }})</a>
-            
-        </div>
-
-        <!-- Error Types Table -->
-        <h3>Error Types Table</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Error Type</th>
-                    <th>Frequency</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for error_type, count in error_counts.items %}
-                <tr>
-                    <td>{{ error_type }}</td>
-                    <td>{{ count }}</td>
-
-                </tr>
-
-                {% endfor %}
-                <td class="message-cell" style="color: red;">Total Error: {{ total }}</td>
-
-            </tbody>
-        </table>
-
-        <!-- Top Error Messages Table -->
-        <h3>Top occurrence Messages</h3>
-        <table>
-            <tr>
-                <th>Count</th>
-                <th>Original Message</th>
-            </tr>
-            {% for error in top_error_messages %}
-            <tr>
-                <td>{{ error.count }}</td>
-                <td class="message-cell">{{ error.original }}</td>
-            </tr>
-            {% endfor %}
-        </table>
-        <!-- second table that has error log occurence -->
-
-        <table>
-            <thead>
-               
-            </thead>
-           
-
     </div>
 
+    <div class="dashboard-container">
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h2>Filter Logs by Date Range</h2>
+            <form method="get" class="filter-form">
+                <div class="form-group">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ request.GET.start_date }}" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ request.GET.end_date }}" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn-apply">
+                        Apply Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+
+      
+
+        <!-- Error Type Categories -->
+        <h2>Error Categories</h2>
+        <div class="category-grid">
+            <a href="/network" class="category-card">
+                <div class="category-name">Network Related</div>
+                <div class="category-count">{{ network_error_count }}</div>
+            </a>
+
+            <a href="/auth" class="category-card">
+                <div class="category-name">Authentication Related</div>
+                <div class="category-count">{{ auth_count }}</div>
+            </a>
+
+            <a href="/database" class="category-card">
+                <div class="category-name">Database Related</div>
+                <div class="category-count">{{ database_error_count }}</div>
+            </a>
+
+            <a href="/configuration" class="category-card">
+                <div class="category-name">Configuration Related</div>
+                <div class="category-count">{{ config_count }}</div>
+            </a>
+
+            <a href="/Diskspaceerror" class="category-card">
+                <div class="category-name">Disk Space Related</div>
+                <div class="category-count">{{ space_error }}</div>
+            </a>
+        </div>
+
+        <!-- Severity Levels -->
+        <h2>Error Severity Levels</h2>
+        <div class="severity-grid">
+            <a href="/criticall" class="severity-card critical">
+                <div class="severity-level">Critical</div>
+                <div class="severity-count">{{ critical_count_normalized }}</div>
+            </a>
+
+            <a href="/error" class="severity-card error">
+                <div class="severity-level">Errors</div>
+                <div class="severity-count">{{ error_count_normalized }}</div>
+            </a>
+
+            <a href="/warning" class="severity-card warning">
+                <div class="severity-level">Warnings</div>
+                <div class="severity-count">{{ warning_count_normalized }}</div>
+            </a>
+
+            <a href="{% url 'info' %}" class="severity-card info">
+                <div class="severity-level">Info</div>
+                <div class="severity-count">{{ info_count_normalized }}</div>
+            </a>
+        </div>
+
+        <!-- Top Error Messages -->
+        <h3>Most Frequent Error Messages</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Frequency</th>
+                        <th>Error Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for error in top_error_messages %}
+                    <tr>
+                        <td>
+                            <span class="count-badge">{{ error.count }}</span>
+                        </td>
+                        <td class="message-cell">
+                            <div class="message-content" title="{{ error.original }}">
+                                {{ error.original }}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </body>
-
-
 </html>
 {% endblock %}

@@ -28,7 +28,7 @@ log_level_mapping_ipdated = {
 def new(request):
     # Query logs for a specific source
     query = "SELECT * FROM logs WHERE source='INFRA-NKW-99'"
-    logs_df = pd.read_sql(query, engine)
+    logs_df = pd.read_csv("C:\\Users\\user\\Desktop\\updated_graylog\\underlog\\static\\logs\\processed_logs11111.csv")
 
     # Localize the timestamp to UTC if it's naive (without timezone info)
     logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], utc=True)

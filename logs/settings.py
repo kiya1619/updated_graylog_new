@@ -31,8 +31,7 @@ SECRET_KEY = 'django-insecure-toj$&afijwsr48b^^@9f@7^t8mllz22d(b1l76*2j$k!xkbz!%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', '10.10.13.10']
-
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
@@ -43,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'underlog'
 ]
 
 MIDDLEWARE = [
@@ -53,22 +53,19 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'underlog.middleware.AutoLogoutMiddleware',
 
 
 ]
 
-# settings.py
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Set session expiry to 30 minutes (1800 seconds)
-SESSION_COOKIE_AGE = 36000  # Time in seconds
-
-# Whether to expire the session when the browser is closed
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
-
-# Optionally make the session secure (for HTTPS connections)
-SESSION_COOKIE_SECURE = False
-
+CSV_PATH = os.path.join(
+    BASE_DIR,
+    'underlog',
+    'static',
+    'logs',
+    'processed_logs10.csv'
+)
 
 ROOT_URLCONF = 'logs.urls'
 
@@ -105,8 +102,6 @@ EMAIL_HOST_USER = ''
 EMAIL_HOST_PASSWORD = ''
 DEFAULT_FROM_EMAIL = '''''
 #WSGI_APPLICATION = 'logs.wsgi.application'
-
-ssl._create_default_https_context = ssl._create_unverified_context
 
 
 
@@ -156,7 +151,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, "underlog/static"),
+    os.path.join(BASE_DIR, "underlog/static/images"),
 ]
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/

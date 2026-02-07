@@ -1,433 +1,324 @@
-
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
-{% load static %}
 <!DOCTYPE html>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-<html>
-
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Logs - IT Service Monitoring</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="icon" href="{% static 'images/Screenshot_1.png' %}" type="image/png">
+
     <style>
+        :root {
+            --primary-color: #4CAF50;
+            --dark-gray: #343a40;
+            --table-hover: #f1f1f1;
+            --even-row: #D6EEEE;
+        }
+
         body {
-            font-family: Arial, sans-serif;
             background-color: #f4f4f4;
-            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        .container1 {
-            padding: 20px;
-            margin-top: 14px;
-        }
-
-        /* Header styles */
         header {
-            background-color: #333;
+            background-color: var(--dark-gray);
             color: white;
-            padding: 20px;
+            padding: 20px 0;
             text-align: center;
         }
 
-        header h1 {
-            margin: 0;
-            font-size: 2.5em;
+        .container-main {
+            max-width: 95%;
+            margin-top: 20px;
         }
 
-        /* Navigation bar styles */
-        /* Container for the navigation links */
-        nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            background-color: #333;
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,.1);
+            overflow-x: auto;
+            margin-top: 20px;
         }
-
-        /* Styling for logo and links */
-        .logo-link img {
-            height: 50px;
-        }
-
-        .styled-link {
-            color: white;
-            margin: 0 15px;
-            text-decoration: none;
-            font-size: 18px;
-        }
-
-        .styled-link:hover {
-            text-decoration: underline;
-        }
-
-        /* User info and dropdown styling */
-        .user-info {
-            display: flex;
-            align-items: center;
-        }
-
 
         table {
             width: 100%;
-            margin: 50px auto;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            display: block;
-            table-layout: auto;
             border-collapse: collapse;
         }
 
-        th,
-        td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 2px solid #ddd;
-            
-        }
-        table td, table th {
-    max-width: 1200px; /* Set a maximum width for columns */
-    overflow: hidden; /* Prevent overflow */
-    text-overflow: ellipsis; /* Show ellipsis when content overflows */
-}
-        
-
         th {
-            background-color: #4CAF50;
-              
+            background-color: var(--primary-color);
             color: white;
-            font-size: 18px;
+            position: sticky;
+            top: 0;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         tr:nth-child(even) {
-            background-color: #f9f9f9;
+            background-color: var(--even-row);
         }
 
         tr:hover {
-            background-color: #f1f1f1;
+            background-color: var(--table-hover);
         }
 
-        .pagination {
-            display: inline-block;
-            margin-top: 20px;
+        .log-level {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
 
-        .pagination a {
-            padding: 5px 10px;
-            margin: 0 5px;
-            border: 1px solid #ddd;
-            text-decoration: none;
-        }
-
-        .pagination a.active {
-            background-color: #4CAF50;
-            color: white;
-        }
-
-        .styled-link {
-            display: inline-flex;
-            background-color: #0056b3;
-            align-items: center;
-            text-decoration: none;
-            font-size: 16px;
-            color: white;
-            padding: 10px;
-            border: 1px solid #007BFF;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-        }
-
-        .styled-link:hover {
-            background-color: #0056b3;
-            transform: scale(1.05);
-        }
-
-        .styled-link:focus {
-            outline: 2px solid #0056b3;
-            outline-offset: 4px;
-        }
-
-        /* Search form styling */
-        .search-form {
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .search-form select {
-            padding: 10px;
-            font-size: 16px;
-            margin-right: 10px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
-        }
-
-        .search-form button {
-            padding: 10px 20px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-
-        .search-form button:hover {
-            background-color: #45a049;
-        }
-
-
-        .footer {
-            background-color: #575349;
-            color: #fff;
-            padding: 40px 0;
-            text-align: center;
-            font-size: 200px;
-        }
-
-        .footer-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-
-
-        .footer-bottom {
-            margin-top: 20px;
-            font-size: 20px;
-        }
-
-        .export-btn {
-            display: inline-block;
-            background-color: transparent;
-            /* Transparent background */
-            color: black;
-            /* Green text color */
-            padding: 12px 20px;
-            /* Padding to make it look good */
-            text-align: center;
-            /* Center the text */
-            text-decoration: none;
-            /* Remove underline */
-            font-size: 16px;
-            /* Larger font */
-            border: 2px solid #4CAF50;
-            /* Green border */
-            border-radius: 8px;
-            /* Rounded corners */
-            transition: background-color 0.3s ease, transform 0.3s ease;
-            /* Smooth transition for hover effect */
-            margin: 10px 0;
-            /* Margin for spacing */
-        }
-
-        .export-btn:hover {
-            background-color: transparent;
-            /* Green background on hover */
-            color: green;
-            /* White text on hover */
-            transform: scale(1.05);
-            /* Slightly enlarge on hover */
-        }
-
-        /* Active effect when button is clicked */
-        .export-btn:active {
-            background-color: #388e3c;
-            /* Even darker green when active */
-            transform: scale(0.98);
-            /* Slightly shrink when clicked */
-        }
-
-        /* Focus effect for accessibility */
-        .export-btn:focus {
-            outline: none;
-            /* Remove the outline */
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-            /* Add a shadow effect on focus */
-        }
-
-        .logo-link img {
-            height: 0px;
-            /* Adjust the size of the logo */
-            margin-right: 20px;
-            /* Adjust space between the logo and links */
-        }
-
-        /* Add these styles to your CSS file */
-
-            .message {
-            background-color: #f8d7da; /* Example background for errors */
-            color: #721c24;
-            padding: 9px;
-            width: 500px;
-            margin: 0px 0;
-            border-radius: 5px;
-            font-size: 16px;
-            opacity: 1;
-            font-weight: bold;
-            transition: opacity 1s ease-out; /* Smooth fade-out transition */
-            position: absolute; /* Enable positioning */
-            /* Center vertically */
-            left: 40%;
-            
-            text-align: center; /* Center horizontally */
- /* Optional: Limit the width for smaller screens */
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Optional: Add a subtle shadow */
-        }
-
-
-        .message.success {
+        .level-INFO {
             background-color: #d4edda;
             color: #155724;
         }
 
-        .message.info {
-            background-color: #cce5ff;
-            color: #004085;
-        }
-
-        .message.warning {
+        .level-WARNING {
             background-color: #fff3cd;
             color: #856404;
         }
 
-        /* Close button styling */
-        .close-btn {
-            position: absolute;
-            top: 5px;
-            right: 10px;
-            font-size: 20px;
-            color: #000;
-            cursor: pointer;
-            background: none;
-            border: none;
+        .level-ERROR {
+            background-color: #f8d7da;
+            color: #721c24;
         }
 
-        .close-btn:hover {
-            color: #ff0000;
-            /* Color when the user hovers over the button */
+        .level-CRITICAL {
+            background-color: #721c24;
+            color: #f8d7da;
         }
-        tr:nth-child(even) {
-            background-color: #D6EEEE;
-        }  
+
+        .stats-badge {
+            background-color: #0056b3;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
     </style>
-        <title>All Logs </title>
-
 </head>
-{% load static %}
 
 <body>
-    
-    {% if messages %}
-    <div class="messages">
-        {% for message in messages %}
-        <div class="message {{ message.tags }}" id="message-{{ forloop.counter }}">
-            {{ message }} <i class="fa fa-grin" style="font-size: 17px; color: green;"></i> 
 
-        </div>
-        {% endfor %}
+<header>
+    <h1>System Logs Viewer</h1>
+</header>
+
+<div class="container container-main">
+
+    <div class="stats-badge">
+        <i class="fas fa-database"></i> Total Logs: {{ cnt }}
     </div>
-    {% endif %}
-    <!-- Main Content -->
-    <div class="container1">
-        
 
-
-        <p>Total log = {{ cnt }}</p>
-        <link rel="icon" href="{% static 'images/Screenshot_1.png' %}" type="image/png">
-
-<link rel="icon" href="{% static 'images/Screenshot_1.png' %}">
-        <div class="search-form">
-            <form method="get" action="">
-                <!-- Source Filter -->
-                <label for="source">Select Source:</label>
-
-                <select name="source" id="source">
-                    <option value="">-- All Sources --</option>
+    <!-- FILTER FORM -->
+    <div class="card p-3 mb-3">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label>Source</label>
+                <select name="source" class="form-control">
+                    <option value="">All</option>
                     {% for source in sources_list %}
-                    <option value="{{ source }}" {% if search_source == source %}selected{% endif %}>{{ source }}</option>
-                {% endfor %}
-
+                    <option value="{{ source }}" {% if search_source == source %}selected{% endif %}>
+                        {{ source }}
+                    </option>
+                    {% endfor %}
                 </select>
+            </div>
 
-
-                <label for="log_level">Select Log Level:</label>
-                <select name="log_level" id="log_level">
-                    <option value="">-- All Levels --</option>
-                    <option value="INFO" {% if search_log_level == 'INFO' %}selected{% endif %}>INFO</option>
-                    <option value="WARNING" {% if search_log_level == 'WARNING' %}selected{% endif %}>WARNING</option>
-                    <option value="ERROR" {% if search_log_level == 'ERROR' %}selected{% endif %}>ERROR</option>
-                    <option value="CRITICAL" {% if search_log_level == 'CRITICAL' %}selected{% endif %}>CRITICAL</option>
-                    <option value="DEBUG" {% if search_log_level == 'DEBUG' %}selected{% endif %}>DEBUG</option>
-
+            <div class="col-md-3">
+                <label>Log Level</label>
+                <select name="log_level" class="form-control">
+                    <option value="">All</option>
+                    <option value="INFO">INFO</option>
+                    <option value="WARNING">WARNING</option>
+                    <option value="ERROR">ERROR</option>
+                    <option value="CRITICAL">CRITICAL</option>
                 </select>
-                <!-- Date Range Filters -->
-                <label for="start_date">Start Date:</label>
-                <input type="date" name="start_date" id="start_date" value="{{ start_date }}">
+            </div>
 
-                <label for="end_date">End Date:</label>
-                <input type="date" name="end_date" id="end_date" value="{{ end_date }}">
+            <div class="col-md-3">
+                <label>Start Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
+            </div>
 
-                <button type="submit">Search</button>
-                
-            </form>
-        </div>
-        <a href="{% url 'export_all_logs_csv' %}" class="export-btn"><i class="fa fa-download"></i> Export All Logs</a>
+            <div class="col-md-3">
+                <label>End Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
+            </div>
 
-        <!-- Log Table -->
+            <div class="col-12">
+                <button class="btn btn-success">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <a href="{% url 'export_all_logs_csv' %}" class="btn btn-outline-success">
+                    <i class="fas fa-download"></i> Export CSV
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
         <table>
             <thead>
                 <tr>
                     <th>#</th>
                     <th>Timestamp</th>
                     <th>Source</th>
-                    <th>Server Name</th>
+                    <th>Server</th>
                     <th>Message</th>
                     <th>Level</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="logTable">
                 {% for log in logs_list %}
                 <tr>
                     <td>{{ forloop.counter }}</td>
                     <td>{{ log.timestamp }}</td>
                     <td>{{ log.source }}</td>
                     <td>{{ log.server_name }}</td>
-                    <td>{{ log.message }}</td>
-                    <td>{{ log.normalized_level}}</td>
+                    <td title="{{ log.message }}">{{ log.message|truncatechars:120 }}</td>
+                    <td>
+                        <span class="log-level level-{{ log.normalized_level }}">
+                            {{ log.normalized_level }}
+                        </span>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-
-
-
     </div>
 
+    <!-- PAGINATION -->
+    <div class="d-flex justify-content-center mt-4">
+        <nav>
+            <ul class="pagination" id="pagination"></ul>
+        </nav>
+    </div>
 
-    <footer class="footer">
+</div>
 
-        <div class="footer-bottom">
-            <p>&copy; IT Service Monitoring Division (MOC)</p>
-        </div>
-    </footer>
+<footer class="text-center mt-4 text-muted">
+    &copy; {% now "Y" %} IT Service Monitoring Division (MOC)
+</footer>
+
+<!-- JS PAGINATION -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rowsPerPage = 10;
+    const tableBody = document.getElementById("logTable");
+    const rows = Array.from(tableBody.querySelectorAll("tr"));
+    const pagination = document.getElementById("pagination");
+
+    let currentPage = 1;
+    const totalPages = Math.ceil(rows.length / rowsPerPage);
+    const pageWindow = 2; // show 2 pages before and after current
+
+    function showPage(page) {
+        tableBody.innerHTML = "";
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        rows.slice(start, end).forEach(row => tableBody.appendChild(row));
+    }
+
+    function renderPagination() {
+        pagination.innerHTML = "";
+
+        // Previous button
+        const prev = document.createElement("li");
+        prev.className = "page-item " + (currentPage === 1 ? "disabled" : "");
+        prev.innerHTML = `<a class="page-link">Previous</a>`;
+        prev.onclick = () => {
+            if (currentPage > 1) {
+                currentPage--;
+                update();
+            }
+        };
+        pagination.appendChild(prev);
+
+        // Page numbers with window
+        const startPage = Math.max(1, currentPage - pageWindow);
+        const endPage = Math.min(totalPages, currentPage + pageWindow);
+
+        if (startPage > 1) {
+            // Add first page + ellipsis if needed
+            const first = document.createElement("li");
+            first.className = "page-item";
+            first.innerHTML = `<a class="page-link">1</a>`;
+            first.onclick = () => { currentPage = 1; update(); };
+            pagination.appendChild(first);
+
+            if (startPage > 2) {
+                const dots = document.createElement("li");
+                dots.className = "page-item disabled";
+                dots.innerHTML = `<a class="page-link">...</a>`;
+                pagination.appendChild(dots);
+            }
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            const li = document.createElement("li");
+            li.className = "page-item " + (i === currentPage ? "active" : "");
+            li.innerHTML = `<a class="page-link">${i}</a>`;
+            li.onclick = () => { currentPage = i; update(); };
+            pagination.appendChild(li);
+        }
+
+        if (endPage < totalPages) {
+            if (endPage < totalPages - 1) {
+                const dots = document.createElement("li");
+                dots.className = "page-item disabled";
+                dots.innerHTML = `<a class="page-link">...</a>`;
+                pagination.appendChild(dots);
+            }
+
+            const last = document.createElement("li");
+            last.className = "page-item";
+            last.innerHTML = `<a class="page-link">${totalPages}</a>`;
+            last.onclick = () => { currentPage = totalPages; update(); };
+            pagination.appendChild(last);
+        }
+
+        // Next button
+        const next = document.createElement("li");
+        next.className = "page-item " + (currentPage === totalPages ? "disabled" : "");
+        next.innerHTML = `<a class="page-link">Next</a>`;
+        next.onclick = () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                update();
+            }
+        };
+        pagination.appendChild(next);
+    }
+
+    function update() {
+        showPage(currentPage);
+        renderPagination();
+    }
+
+    if (rows.length > 0) update();
+});
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
-
 </html>
-<script>
-   document.addEventListener("DOMContentLoaded", () => {
-    const messages = document.querySelectorAll(".message"); // Select all messages
-
-    messages.forEach((messageElement) => {
-        setTimeout(() => {
-            messageElement.style.opacity = "0"; // Fade out the message
-            setTimeout(() => {
-                messageElement.remove(); // Remove the message after the fade-out
-            }, 1000); // Additional 1 second for the fade-out duration
-        }, 2000); // Wait 2 seconds before starting the fade-out
-    });
-});
-
-</script>
 {% endblock %}

@@ -14,10 +14,9 @@ engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name
 
 
 
-@login_required
 def general(request):
     query = "SELECT timestamp, source, message FROM logs"
-    logs_df = pd.read_sql(query, engine)
+    logs_df = pd.read_csv("C:\\Users\\user\\Desktop\\updated_graylog\\underlog\\static\\logs\\processed_logs11111.csv")
     logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
     logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
     def categorize_error(message):

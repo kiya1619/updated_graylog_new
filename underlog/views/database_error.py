@@ -1,52 +1,81 @@
 from django.shortcuts import render
-from sqlalchemy import create_engine
-import pandas as pd
-from urllib.parse import quote
-from .views import database_error
-import re
 from django.contrib.auth.decorators import login_required
+from sqlalchemy import create_engine, text
+from urllib.parse import quote
+from datetime import datetime, timedelta, timezone
+import re
+from .views import database_error  # your keyword set
 
-
-
-
-
+import pandas as pd
 # PostgreSQL Configuration
 db_host = "localhost"
 db_name = "graylog"
 db_user = "postgres"
 db_password = quote("admin@123")
-engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
 
-@login_required
+engine = create_engine(
+    f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}"
+)
+
+
 def database(request):
-    query = "SELECT timestamp, source, message FROM logs"
-    logs_df = pd.read_sql(query, engine)
-    logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
-    logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
-    if logs_df['timestamp'].isnull().any():
-        print("Invalid timestamps found. Dropping these rows.")
-        logs_df = logs_df.dropna(subset=['timestamp'])
 
-   
+    # ---- SQL QUERY ----
+    query = text("""
+        SELECT timestamp, source, message
+        FROM logs
+        ORDER BY timestamp DESC
+    """)
 
-    # Create a regular expression pattern that matches any of the database error messages
-    regex_pattern = '|'.join(map(re.escape, database_error))
+    # ---- LOAD DATA FROM DATABASE ----
+    with engine.connect() as conn:
+        logs_df = pd.read_sql(query, conn)
 
-    # Filter the logs where the 'message' column contains any of the database errors
-    database_error_logs = logs_df[logs_df['message'].str.contains(regex_pattern, case=False, na=False)]
+    # ---- SAFETY CHECK ----
+    if logs_df.empty:
+        context = {
+            'database_error_logs': [],
+            'cnt': 0,
+            'sources': []
+        }
+        return render(request, 'error_categories/database.html', context)
+
+    # ---- TIMESTAMP CLEANING ----
+    logs_df['timestamp'] = pd.to_datetime(
+        logs_df['timestamp'], errors='coerce', utc=True
+    )
+    logs_df = logs_df.dropna(subset=['timestamp'])
+    logs_df['timestamp'] = (
+        logs_df['timestamp']
+        .dt.tz_convert('Africa/Addis_Ababa')
+        .dt.tz_localize(None)
+    )
+
+    # ---- DATABASE ERROR CATEGORIZATION ----
+    # Precompile regex pattern (lowercase)
+    pattern = re.compile(
+        '|'.join(re.escape(err.lower()) for err in database_error),
+        flags=re.IGNORECASE
+    )
+
+    # Filter logs that match any database error keyword
+    def is_database_error(message):
+        if not isinstance(message, str):
+            return False
+        return bool(pattern.search(message))
+
+    logs_df['error_type'] = logs_df['message'].apply(is_database_error)
+
+    database_error_logs = logs_df[logs_df['error_type'] == True]
+
+    # ---- DATA FOR TEMPLATE ----
     sources = database_error_logs['source'].unique()
-
-    # Count the number of database error logs
     cnt = len(database_error_logs)
 
-    # Apply the categorize_database_error function to each message in the 'message' column
- 
-
-    # Prepare the context for rendering
     context = {
         'database_error_logs': database_error_logs,
         'cnt': cnt,
-        'sources':sources
+        'sources': sources
     }
 
     return render(request, 'error_categories/database.html', context)

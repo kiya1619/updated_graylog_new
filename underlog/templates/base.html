@@ -5,7 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awash Bank - Log Management</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
     <style>
         /* General Styles */
         * {
@@ -17,8 +24,9 @@
         body {
             font-family: 'Arial', sans-serif;
             line-height: 1.6;
-            margin-top: 60px; /* Ensure content isn't hidden by the navbar */
-            
+            margin-top: 60px; /* Space for fixed navbar */
+            background-color: #f8f9fa;
+            color: #333;
         }
 
         /* Navbar Styles */
@@ -32,231 +40,235 @@
             top: 0;
             z-index: 1000;
             background-color: whitesmoke;
-
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            height: 60px;
         }
 
         .navbar a {
             color: #020066;
             text-decoration: none;
             padding: 10px 15px;
-            font-size: 19px;
+            font-size: 17px;
             font-weight: bold;
+            transition: all 0.3s ease;
         }
+
         .navbar a:hover {
             color: orange;
         }
+
         .navbar-left {
             display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
-        .navbar-left a {
-            padding: 10px 20px;
+        .navbar-logo {
+            width: 250px;
+            height: auto;
         }
 
         .navbar-right {
             display: flex;
             align-items: center;
         }
-       
 
-        .navbar-right .login-btn {
-            background-color: transparent;
-            color: blue;
-            padding: 10px 20px;
-            border-radius: 5px;
+        /* Dropdown Styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropbtn {
+            color: #21205F;
             font-size: 16px;
-            transition: background-color 0.3s ease;
-        }
-
-        .navbar-right .login-btn:hover {
-            font-size: 20px;
-        }
-
-        .navbar-right .dropdown-content a {
-            color: white;
-            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            background-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 5px;
             padding: 10px 15px;
         }
 
-        .navbar-right .dropdown-content a:hover {
-            background-color: #444;
+        .dropbtn:hover {
+            color: orange;
         }
-        .dropdown {
-    position: relative;
-    display: inline-block;
-    margin-left: auto; /* Ensure the dropdown is on the far right */
-}
 
-/* Optional: Adjust dropdown button for better alignment */
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            min-width: 180px;
+            background-color: #D4A47C;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            z-index: 1;
+            overflow: hidden;
+        }
 
+        .dropdown-content a {
+            color: white;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.3s;
+            font-size: 14px;
+        }
 
-        /* Ensure body content doesn't get hidden behind navbar */
+        .dropdown-content a:hover {
+            background-color: #c38f5e;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-profile i {
+            margin-right: 8px;
+        }
+
+        /* Main Content */
         .content {
             padding: 20px;
+            min-height: calc(100vh - 80px);
         }
 
-        /* Media Queries for Mobile Responsiveness */
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .navbar-left {
+                gap: 10px;
+            }
+            
+            .navbar a {
+                padding: 10px 8px;
+                font-size: 15px;
+            }
+            
+            .navbar-logo {
+                width: 200px;
+            }
+        }
+
         @media (max-width: 768px) {
             .navbar {
                 flex-direction: column;
-                align-items: flex-start;
+                height: auto;
+                padding: 10px;
             }
-
+            
             .navbar-left {
                 width: 100%;
                 justify-content: space-between;
+                margin-bottom: 10px;
             }
-
-            .navbar-left a {
-                padding: 10px 0;
-            }
-
+            
             .navbar-right {
                 width: 100%;
-                justify-content: flex-start;
-                padding-top: 10px;
+                justify-content: flex-end;
             }
-
-            .navbar-right .login-btn {
-                width: 100%;
-                text-align: center;
-                padding: 12px;
+            
+            .dropdown-content {
+                right: auto;
+                left: 0;
             }
         }
-        /* Style the dropdown button */
-.dropbtn {
-  color: #21205F;
 
-  font-size: 16px;
-  border: none;
-  cursor: pointer;
-  text-transform: capitalize;
-  background-color: transparent;
-
-}
-.dropbtn:hover{
-    color: orange;
-    
-
-}
-
-/* Container for the dropdown */
-.dropdown {
-  position: relative;
-  display: inline-block;
-  
-}
-
-/* Dropdown content (hidden by default) */
-.dropdown-content {
-  display: none; /* Hidden by default */
-  position: absolute;
-  min-width: 140px;
-  z-index: 1;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-
-  padding: 12px 16px;
-  text-decoration: none;
-  display: block;
-  color:white;
-  background-color: #D4A47C;
-}
-.user-profile img {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      object-fit: cover;
-      margin-right: 10px;
-    }
-
-/* Change color of links on hover */
-
-
+        @media (max-width: 576px) {
+            .navbar-left {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .navbar-logo {
+                margin-bottom: 10px;
+            }
+            
+            .navbar a {
+                padding: 8px 0;
+            }
+        }
     </style>
 </head>
-<body>
 
+<body>
     <!-- Navigation Bar -->
     <nav class="navbar">
         <!-- Left Side Links -->
         <div class="navbar-left">
-            <img src="{% static 'images/awash-bank-logo.png' %}" alt="Logo"  style="width: 250px; ">
-
-            <a href="/logs">All Logs <i class="fa fa-list"></i></a>
-            <a href="/errorcategory/" >Error Category <i class="fa fa-folder
-                "></i></a>
-            <a href="/source_cat/" >Source Category <i class="fa fa-desktop"></i></a>
-            <a href="/show/"  >Visualize <i class="fa fa-chart-pie"></i> </a>
-
-            
-            
+            <img src="{% static 'images/Awash_bankk_logo.png' %}" alt="Awash Bank Logo" class="navbar-logo">
+            <a href="/logs"><i class="fas fa-list"></i> All Logs</a>
+            <a href="/errorcategory/"><i class="fas fa-folder"></i> Error Category</a>
+            <a href="/source_cat/"><i class="fas fa-desktop"></i> Source Category</a>
+            <a href="/dashboardtest/"><i class="fas fa-chart-pie"></i> Visualize</a>
         </div>
-        <!-- Right Side Login Button -->
+        
+        <!-- Right Side User Dropdown -->
         <div class="navbar-right">
             {% if user.is_authenticated %}
             <div class="dropdown">
                 <button class="dropbtn">
-                    
-                    <i class="fa fa-user"></i> {{ user.first_name }} {{ user.last_name }} {% for group in user.groups.all %}({{ group }} )
-                    {% endfor %}</p>
-                    
+                    <div class="user-profile">
+                        <i class="fas fa-user-circle"></i>
+                        <span>{{ user.first_name | title }} {{ user.last_name | title}}</span>
+                       
+                    </div>
+                    <i class="fas fa-caret-down"></i>
                 </button>
-                    <i class="fa fa-caret-down" style="font-size: 16px; color: #020066;"></i>
-                
                 <div class="dropdown-content">
-                    <a href="/profile">Profile</a>
-                    <a href="{% url 'logout' %}">Logout</a>
+                    <a href="{% url 'register' %}"><i class="fas fa-user-plus"></i> Register user</a>
+                    <a href="{% url 'userlist' %}"><i class="fas fa-user-plus"></i> Userlist</a>
+                    <a href="{% url 'show' %}"><i class="fas fa-chart-bar"></i> Visualize</a>
+            <a href="/logout/"><i class="fas fa-sign-out-alt"></i> Logout</a>
+
+                   
                 </div>
-              </div>
-            
-              <script src="script.js"></script>
-              
+            </div>
             {% else %}
-                <a href="/loginn/" class="login-btn">Login</a>
+                <a href="/loginn/" class="login-btn"><i class="fas fa-sign-in-alt"></i> Login</a>
             {% endif %}
-            
         </div>
     </nav>
 
     <!-- Main Content Area -->
     <div class="content">
         {% block content %}
-        
         <!-- Your content goes here -->
         {% endblock %}
     </div>
 
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdowns = document.querySelectorAll('.dropdown');
+            
+            dropdowns.forEach(dropdown => {
+                const button = dropdown.querySelector('.dropbtn');
+                const content = dropdown.querySelector('.dropdown-content');
+                
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    content.style.display = content.style.display === 'block' ? 'none' : 'block';
+                });
+                
+                // Close when clicking outside
+                document.addEventListener('click', function() {
+                    content.style.display = 'none';
+                });
+            });
+            
+
+        });
+    </script>
 </body>
 </html>
-<script>
-// Get the dropdown button and dropdown content
-var dropdown = document.querySelector(".dropdown");
-var dropdownContent = document.querySelector(".dropdown-content");
-
-// Add an event listener for the button click
-dropdown.addEventListener("click", function(event) {
-  // Toggle the visibility of the dropdown menu
-  dropdownContent.style.display = (dropdownContent.style.display === "block") ? "none" : "block";
-  
-  // Prevent the click from propagating to parent elements
-  event.stopPropagation();
-});
-
-// Close the dropdown if clicked outside of the dropdown area
-document.addEventListener("click", function(event) {
-  if (!dropdown.contains(event.target)) {
-    dropdownContent.style.display = "none";
-  }
-});</script>
-<script type="text/javascript">
-    if (window.history && window.history.pushState) {
-        window.history.pushState(null, null, window.location.href);
-        window.onpopstate = function() {
-            window.location.href = '/accounts/login/'; // Redirect to login page
-        };
-    }
-</script>
-

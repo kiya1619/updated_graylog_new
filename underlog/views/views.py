@@ -18,7 +18,7 @@ from urllib.parse import quote
 from django.contrib.auth.models import User, Group
 from django.contrib.auth import authenticate, login, logout
 from django.utils.cache import patch_cache_control
-
+from underlog.models import useripaddress
 
 from django.contrib.auth.decorators import login_required, user_passes_test, permission_required    
 
@@ -69,6 +69,8 @@ server_names = {
         'ISMD-ISMCCD-MA.awash.local': 'Mohammednur pc',
         'INFDIR_NM_PC09' : 'Abdisa Window',
         "HQ-ISM-T01":'Windows Server',
+        "ITSMCC-PC05":'Birhane PC'
+
     }
 
 database_error = {
@@ -281,29 +283,16 @@ def export_all_logs_csv(request):
         writer.writerow(log)
     
     return response
-def logout_view(request):
-    # Log the user out
-    next_url = request.GET.get('next', '/accounts/login/')  # Default to login page if 'next' is not set
-    
-    # Log out the user
-    logout(request)
-    
-    # Redirect to the login page with the 'next' parameter
-    response =  redirect(f'{next_url}')
-    patch_cache_control(response, no_cache=True, no_store=True, must_revalidate=True)
-    
-    return response
 
 
 def profile(request):
     return render(request, 'temp/profile.html')
 
-def permission_denied(request):
-    return render(request, 'temp/permission_denied.html')
+
 from .visualize import normalize_level
 def export_level_log(request, log_level):
     
-    query = "SELECT timestamp, source, message, winlogbeat_log_level, level FROM logs"
+    query = "SELECT timestamp, source, message, level FROM logs"
     logs_df = pd.read_sql(query, engine)
     
     logs_df['normalized_level'] = logs_df.apply(normalize_level, axis=1)
@@ -331,9 +320,22 @@ def export_level_log(request, log_level):
 
     
    
-
+def user_ip(request):
+    list = useripaddress.objects.all()
+    return render(request, 'temp/userip.html')
         
     
-    
-    
-    
+def users(request):
+    users = User.objects.all()
+
+    context = {
+        'users' : users
+    }
+    return render(request, 'temp/users.html', context)
+
+def userlist(request):
+    users = User.objects.all()
+    context = {
+        'users':users
+    }
+    return render(request, 'temp/userlist.html',context)

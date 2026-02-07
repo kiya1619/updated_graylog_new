@@ -1,64 +1,97 @@
 import requests
 import pandas as pd
-import io
-from datetime import datetime
-import psycopg2
-from sqlalchemy import create_engine
-
+from sqlalchemy import create_engine, text
 from urllib.parse import quote
+from datetime import datetime, timedelta, timezone
+import pytz
 
+# ===============================
+# Graylog Config
+# ===============================
+GRAYLOG_URL = "http://10.10.101.116:9000/api/search/universal/relative"
+GRAYLOG_USER = "admin"
+GRAYLOG_PASS = "Admin@123"  # use API token in production
 
+# ===============================
+# PostgreSQL Config
+# ===============================
+DB_HOST = "localhost"
+DB_NAME = "graylog"
+DB_USER = "postgres"
+DB_PASS = quote("admin@123")
 
+# ===============================
+# Time range for query
+# ===============================
+now = datetime.now(timezone.utc)
+thirty_minutes_ago = now - timedelta(minutes=30)
 
-
-import requests
-import pandas as pd
-import io
-from sqlalchemy import create_engine
-
-# Graylog Server Configuration
-graylog_url = "http://10.10.101.116:9000/api/search/universal/relative"
-username = "admin"  # Replace with your Graylog username
-password = "admin@123"  # Replace with your Graylog password
-
-# PostgreSQL Configuration
-db_host = "localhost"
-db_name = "graylog"
-db_user = "postgres"
-db_password = quote("admin@123")
-
-# Fetch logs from Graylog
 params = {
-    "query": "* AND NOT source:hq-glg-t01", 
-    "range": 2000,  # Logs from the last hour
-    "limit": 100000,  
-    "fields": "timestamp,source,level, winlogbeat_log_level ,message"  # Relevant fields
+    "query": "*",
+    "from": thirty_minutes_ago.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+    "to": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+    "limit": 5000,
+    "fields": "timestamp,source,level,message,_id"
+}
+headers = {
+    "Accept": "application/json"
 }
 
-response = requests.get(graylog_url, params=params, auth=(username, password))
+# ===============================
+# Fetch logs from Graylog
+# ===============================
+response = requests.get(
+    GRAYLOG_URL,
+    params=params,
+    auth=(GRAYLOG_USER, GRAYLOG_PASS),
+    headers=headers
+)
 
-# Check if the request was successful
 if response.status_code != 200:
-    raise Exception(f"Error fetching logs: {response.status_code}, {response.text}")
+    raise Exception(f"Graylog API error {response.status_code}: {response.text}")
 
-# Convert logs to pandas DataFrame
-csv_data = response.text
+data = response.json()
+messages = data.get("messages", [])
 
-try:
-    logs_df = pd.read_csv(io.StringIO(csv_data))
-except Exception as e:
-    print(f"Error parsing CSV data: {e}")
-    raise
+if not messages:
+    print("No messages found in Graylog response.")
+    exit()
 
-# Convert timestamp column to datetime
-logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce')
+# ===============================
+# Build DataFrame
+# ===============================
+rows = []
+for item in messages:
+    msg = item.get("message", {})
+    rows.append({
+        "graylog_id": msg.get("_id") or item.get("id"),  # fallback
+        "timestamp": msg.get("timestamp"),
+        "source": msg.get("source"),
+        "level": msg.get("level"),
+        "message": msg.get("message")
+    })
 
-# Ensure valid database connection string
-engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
+logs_df = pd.DataFrame(rows)
 
-# Insert logs into PostgreSQL
-try:
-    logs_df.to_sql('logs', engine, if_exists='replace', index=False)
-    print("Logs successfully inserted into the database.")
-except Exception as e:
-    print(f"Error inserting logs into the database: {e}")
+# Convert timestamp to datetime and 24-hour format
+logs_df["timestamp"] = pd.to_datetime(logs_df["timestamp"], errors="coerce", utc=True)
+tz = pytz.timezone("Africa/Addis_Ababa")
+logs_df["timestamp"] = logs_df["timestamp"].dt.tz_convert(tz).dt.tz_localize(None)
+
+# ===============================
+# Insert into PostgreSQL
+# ===============================
+engine = create_engine(f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}")
+
+with engine.begin() as conn:
+    logs_df.to_sql(
+        "logs",
+        conn,
+        if_exists="append",
+        index=False,
+        method="multi",
+        chunksize=2000
+    )
+
+
+print(f"Deleted old logs and inserted {len(logs_df)} new logs into PostgreSQL.")

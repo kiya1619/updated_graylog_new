@@ -1,61 +1,54 @@
-
 from django.shortcuts import render
-from sqlalchemy import create_engine
-from urllib.parse import quote
-import pandas as pd
 from django.contrib.auth.decorators import login_required
-from .views import severity_keywords
+from django.db import connection
+
+# 🔥 single source of truth
 from .views import log_level_mapping
-# PostgreSQL Configuration
-db_host = "localhost"
-db_name = "graylog"
-db_user = "postgres"
-db_password = quote("admin@123")
-engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
 
-
-query = "SELECT timestamp, source, message, winlogbeat_log_level, level FROM logs"
-logs_df = pd.read_sql(query, engine)
-
-logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
-logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
 
 @login_required
 def medium(request):
+    """
+    Show ONLY WARNING logs using log_level_mapping
+    """
 
-    logs_df = pd.read_sql(query, engine)
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT
+                timestamp,
+                source,
+                level,
+                message
+            FROM logs
+            ORDER BY timestamp DESC
+            LIMIT 15000
+        """)
+        rows = cursor.fetchall()
 
-    logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
-    logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
+    warning_logs = []
+    sources = set()
 
+    for timestamp, source, level, message in rows:
+        # ✅ normalize level safely
+        normalized_level = log_level_mapping.get(
+            str(level).strip().lower(),
+            "OTHER"
+        )
 
-    def normalize_level(row):
-    # Check if 'winlogbeat_log_level' exists and is not null
-        if pd.notna(row['winlogbeat_log_level']):
-            # Convert the value to a string for consistent mapping
-            winlog_level = str(row['winlogbeat_log_level'])
-            return log_level_mapping.get(winlog_level, "INFO")
-
-        # Check if 'level' exists and is not null
-        elif pd.notna(row['level']):
-            # Convert the value to a string for consistent mapping
-            level = str(row['level'])
-            return log_level_mapping.get(level, "INFO")
-
-    logs_df['normalized'] = logs_df.apply(normalize_level, axis=1)
-    logs_df = logs_df[logs_df['normalized'] == 'WARNING']
-    sources = logs_df['source'].unique()
-
-    logs_df = logs_df.to_dict(orient='records')
-    cnt = len(logs_df)
+        # ✅ FILTER ONLY WARNING
+        if normalized_level == "WARNING":
+            warning_logs.append({
+                "timestamp": timestamp,
+                "source": source or "Unknown",
+                "level": normalized_level,
+                "message": message,
+            })
+            sources.add(source or "Unknown")
 
     context = {
-        'logs_df' : logs_df,
-        'cnt':cnt,
-        'sources':sources
-       
+        "logs_df": warning_logs,
+        "cnt": len(warning_logs),
+        "sources": sorted(sources),
     }
 
-    
-    
-    return render(request, 'severity_category/warning.html', context)
+    return render(request, "severity_category/warning.html", context)

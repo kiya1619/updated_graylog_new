@@ -1,57 +1,71 @@
-
 from sqlalchemy import create_engine
 import pandas as pd
 from urllib.parse import quote
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
-from .views import severity_keywords
 
 from .views import log_level_mapping
+
+# ===============================
 # PostgreSQL Configuration
+# ===============================
 db_host = "localhost"
 db_name = "graylog"
 db_user = "postgres"
 db_password = quote("admin@123")
-engine = create_engine(f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}")
+
+engine = create_engine(
+    f"postgresql://{db_user}:{db_password}@{db_host}/{db_name}"
+)
+
+QUERY = """
+SELECT
+    timestamp,
+    source,
+    message,
+    level
+FROM logs
+ORDER BY timestamp DESC
+LIMIT 15000
+"""
 
 
-query = "SELECT timestamp, source, message,winlogbeat_log_level, level  FROM logs"
-logs_df = pd.read_sql(query, engine)
-
-logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
-logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
-@login_required
 def debug(request):
+    # 🔹 Read from DB INSIDE the view
+    logs_df = pd.read_sql(QUERY, engine)
 
-    logs_df = pd.read_sql(query, engine)
+    # 🔹 Fix timestamp
+    logs_df['timestamp'] = pd.to_datetime(
+        logs_df['timestamp'],
+        errors='coerce',
+        utc=True
+    )
+    logs_df['timestamp'] = (
+        logs_df['timestamp']
+        .dt.tz_convert('Africa/Addis_Ababa')
+        .dt.tz_localize(None)
+    )
 
-    logs_df['timestamp'] = pd.to_datetime(logs_df['timestamp'], errors='coerce', utc=True)
-    logs_df['timestamp'] = logs_df['timestamp'].dt.tz_convert('Africa/Addis_Ababa').dt.tz_localize(None)
-
-
+    # 🔹 Normalize level using mapping
     def normalize_level(row):
-    # Check if 'winlogbeat_log_level' exists and is not null
-        if pd.notna(row['winlogbeat_log_level']):
-            # Convert the value to a string for consistent mapping
-            winlog_level = str(row['winlogbeat_log_level'])
-            return log_level_mapping.get(winlog_level, "INFO")
-
-        # Check if 'level' exists and is not null
-        elif pd.notna(row['level']):
-            # Convert the value to a string for consistent mapping
-            level = str(row['level'])
-            return log_level_mapping.get(level, "INFO")
+        if pd.notna(row['level']):
+            return log_level_mapping.get(
+                str(row['level']).strip().lower(),
+                "OTHER"
+            )
+        return "OTHER"
 
     logs_df['normalized'] = logs_df.apply(normalize_level, axis=1)
+
+    # 🔥 FILTER ONLY DEBUG
     logs_df = logs_df[logs_df['normalized'] == 'DEBUG']
-    logs_df = logs_df.to_dict(orient='records')
-    cnt = len(logs_df)
+
+    # 🔹 Sort latest first
+    logs_df = logs_df.sort_values(by='timestamp', ascending=False)
 
     context = {
-        'logs_df' : logs_df,
-        'cnt':cnt
-       
+        'logs_df': logs_df.to_dict(orient='records'),
+        'cnt': len(logs_df),
     }
-    
-    
+
     return render(request, 'severity_category/debug.html', context)

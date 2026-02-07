@@ -1,139 +1,204 @@
-
 {% extends 'base.html' %}
 {% block content %}
-<title>INFO</title>
+<title>Info Logs</title>
 
 <style>
+    :root {
+        --info-color: #1976d2;
+        --info-light: #e3f2fd;
+        --info-dark: #0d47a1;
+    }
 
+    .log-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 
+    .log-title {
+        font-size: 28px;
+        color: var(--info-dark);
+        margin-bottom: 20px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+    }
 
+    .count-badge {
+        background-color: var(--info-color);
+        color: white;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .export-btn {
+        background-color: var(--info-color);
+        color: white;
+        padding: 10px 18px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .export-btn:hover {
+        background-color: var(--info-dark);
+    }
+
+    .sources-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        padding: 0;
+        list-style: none;
+    }
+
+    .source-item {
+        background: var(--info-light);
+        border-left: 4px solid var(--info-color);
+        padding: 10px 16px;
+        border-radius: 6px;
+        width: 200px;
+        text-align: center;
+        font-weight: 500;
+    }
 
     table {
-                width: 100%;
-                margin: 20px 0;
-                border-collapse: collapse;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-            th,
-            td {
-                padding: 15px;
-                text-align: left;
-                border: 1px solid #ddd;
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
 
-            }
-            th,
-      
-    
-            th {
-                background-color: #4CAF50;
-                color: white;
-                font-size: 18px;
-            }
-            
-    
-            tr:nth-child(even) {
-                background-color: #f9f9f9;
-            }
-    
-            tr:hover {
-                background-color: #f1f1f1;
-            }  
-            
-            .export-btn {
-                display: inline-block;
-                background-color: transparent;
-                /* Transparent background */
-                color: black;
-                /* Green text color */
-                padding: 12px 20px;
-                /* Padding to make it look good */
-                text-align: center;
-                /* Center the text */
-                text-decoration: none;
-                /* Remove underline */
-                font-size: 16px;
-                /* Larger font */
-                border: 2px solid #4CAF50;
-                /* Green border */
-                border-radius: 8px;
-                /* Rounded corners */
-                transition: background-color 0.3s ease, transform 0.3s ease;
-                /* Smooth transition for hover effect */
-                margin: 10px 0;
-                /* Margin for spacing */
-            }
+    th {
+        background: var(--info-color);
+        color: white;
+        padding: 14px;
+        text-transform: uppercase;
+        font-size: 13px;
+    }
 
-            .export-btn:hover {
-                background-color: transparent;
-                /* Green background on hover */
-                color: green;
-                /* White text on hover */
-                transform: scale(1.05);
-                /* Slightly enlarge on hover */
-            }
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
 
-            /* Active effect when button is clicked */
-            .export-btn:active {
-                background-color: #388e3c;
-                /* Even darker green when active */
-                transform: scale(0.98);
-                /* Slightly shrink when clicked */
-            }
-            .message_size{
-                word-wrap: break-word;
-            word-break: break-word;
-            white-space: normal;
-            max-width:1200px;
-            }
+    tr:hover {
+        background: var(--info-light);
+    }
 
-            /* Focus effect for accessibility */
-            .export-btn:focus {
-                outline: none;
-                /* Remove the outline */
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-                /* Add a shadow effect on focus */
-            }
-    </style>
+    .message-cell {
+        max-width: 600px;
+        word-wrap: break-word;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .pagination button {
+        padding: 6px 14px;
+        border: none;
+        background: var(--info-color);
+        color: white;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .pagination button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+</style>
+
+<div class="log-container">
 {% if logs_df %}
-<h2 style="text-align: center; font-family: 'Arial', sans-serif;">Sources</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1 class="log-title">
+            INFO Logs <span class="count-badge">{{ cnt }}</span>
+        </h1>
 
-<ul style="list-style-type: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center;">
-    {% for source in sources %}
-        <li style="background-color: #f4f4f4; margin: 10px; padding: 15px 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); font-size: 16px; color: #333; width: 200px; text-align: center; transition: transform 0.3s ease-in-out;">
-            {{ source }}
-        </li>
-    {% endfor %}
-</ul>
+        <form method="GET" action="{% url 'export_level_log' log_level='INFO' %}">
+            <button class="export-btn">Export CSV</button>
+        </form>
+    </div>
 
-    <table>
-    <tr>
-        <h2>Logs with Info log level</h2>
-        <th>#</th>
-    
-        <th>Timestamp</th>
-        <th>source</th>
-        <th>Messages ({{ cnt }})</th>
-        <th style="background-color: white; border: none; ;">    <a href="{% url 'export_level_log' log_level='INFO' %}" style="margin-top: 40px;" class="export-btn"><i class="fa fa-download"></i> Export</a>
-        </th>
-    </tr>
-    {% for message in logs_df %}
-    <tr>
-        <td>{{ forloop.counter }}</td>
-        <td>{{ message.timestamp }}</td>
-        <td>{{ message.source }}</td>
-        <td class="message_size">{{ message.message }}</td>
-    </tr>
-    {% endfor %}   
+    <ul class="sources-list">
+        {% for source in sources %}
+        <li class="source-item">{{ source }}</li>
+        {% endfor %}
+    </ul>
 
+    <table id="logTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Timestamp</th>
+                <th>Source</th>
+                <th>Message</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for message in logs_df %}
+            <tr class="log-row">
+                <td>{{ forloop.counter }}</td>
+                <td>{{ message.timestamp }}</td>
+                <td>{{ message.source }}</td>
+                <td class="message-cell">{{ message.message }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
-    
 
-    {% else %}
+    <!-- Pagination -->
+    <div class="pagination">
+        <button onclick="prevPage()">Prev</button>
+        <span id="pageInfo"></span>
+        <button onclick="nextPage()">Next</button>
+    </div>
 
-    No logs
+{% else %}
+    <div class="no-logs-message">
+        <h3>No INFO Logs Found</h3>
+    </div>
+{% endif %}
+</div>
 
-    {% endif %}
-    {% endblock %}
+<script>
+    const rows = document.querySelectorAll(".log-row");
+    const rowsPerPage = 10;
+    let currentPage = 1;
+    const totalPages = Math.ceil(rows.length / rowsPerPage);
+
+    function showPage(page) {
+        currentPage = page;
+        rows.forEach((row, index) => {
+            row.style.display =
+                index >= (page - 1) * rowsPerPage &&
+                index < page * rowsPerPage
+                ? ""
+                : "none";
+        });
+
+        document.getElementById("pageInfo").innerText =
+            `Page ${currentPage} of ${totalPages}`;
+    }
+
+    function nextPage() {
+        if (currentPage < totalPages) showPage(currentPage + 1);
+    }
+
+    function prevPage() {
+        if (currentPage > 1) showPage(currentPage - 1);
+    }
+
+    showPage(1);
+</script>
+
+{% endblock %}
